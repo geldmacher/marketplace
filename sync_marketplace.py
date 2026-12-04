@@ -14,7 +14,9 @@ from zipfile import BadZipFile, ZipFile
 
 
 SOURCES = ("workflow", "design", "efficiency", "security")
-HOSTS = {"cursor": "grok-build", "codex": "codex"}
+from opencode_packages import package as opencode_package
+
+HOSTS = {"cursor": "grok-build", "codex": "codex", "opencode": "opencode"}
 CATALOG = "geldmacher-marketplace"
 INDEX = Path("releases.json")
 VERSION = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
@@ -177,7 +179,8 @@ def verify_release(source, tag, commit, tree, download):
         contents = checked(name, MAX_ARCHIVE)
         checksum = sha256(contents)
         require(target["archive_sha256"] == checksum, "archive checksum differs from provenance")
-        packages[directory] = archive_files(contents, plugin, host, tag[1:], target["file_count"])
+        files = archive_files(contents, plugin, host, tag[1:], target["file_count"])
+        packages[directory] = opencode_package(plugin, tag[1:], files) if host == "opencode" else files
         record["targets"][directory] = {"archive": name, "sha256": checksum}
     return record, packages
 
@@ -244,10 +247,14 @@ def synchronize(root, fetch=fetch_release):
                     raise InvalidRelease("latest release would downgrade the marketplace")
                 record, packages = verify_release(source, tag, commit, tree, download)
                 if old and tag == old["tag"]:
-                    require(old == record, "assets or tag of an already imported release differ")
-                    print(f"{source}: {tag} already current")
-                    continue
-            except (InvalidRelease, KeyError, TypeError, UnicodeError, BadZipFile, OSError,
+                    previous_record = {**record, "targets": {
+                        host: record["targets"][host] for host in old["targets"]
+                    }}
+                    require(old == previous_record, "assets or tag of an already imported release differ")
+                    if old == record:
+                        print(f"{source}: {tag} already current")
+                        continue
+            except (ValueError, KeyError, TypeError, BadZipFile, OSError,
                     json.JSONDecodeError, subprocess.SubprocessError) as error:
                 failures.append(source)
                 print(f"{source}: {str(error).splitlines()[0]}")

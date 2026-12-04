@@ -1,32 +1,48 @@
 # Geldmacher Marketplace
 
-Install Workflow, Design, Efficiency, and Security from a single catalog. The catalog distributes the stable Grok Build and Codex packages from the four source repositories.
+Install Workflow, Design, Efficiency, and Security from a single source. The catalog distributes stable releases for Grok Build, Codex, and OpenCode 2.1.2.
 
-| Plugin | Source and releases | OpenCode 2.1.2 installation |
+| Plugin ID | What it does | Source |
 | --- | --- | --- |
-| Workflow | [geldmacher/workflow](https://github.com/geldmacher/workflow/releases) | [Installation guide](https://github.com/geldmacher/workflow/blob/main/docs/installation.md) |
-| Design | [geldmacher/design](https://github.com/geldmacher/design/releases) | [Installation guide](https://github.com/geldmacher/design/blob/main/docs/installation.md) |
-| Efficiency | [geldmacher/efficiency](https://github.com/geldmacher/efficiency/releases) | [Installation guide](https://github.com/geldmacher/efficiency/blob/main/docs/installation.md) |
-| Security | [geldmacher/security](https://github.com/geldmacher/security/releases) | [Installation guide](https://github.com/geldmacher/security/blob/main/docs/installation.md) |
+| `geldmacher-workflow` | Structures planning, implementation, review, and corrections. | [Workflow](https://github.com/geldmacher/workflow) |
+| `geldmacher-design` | Helps design, build, and review accessible web interfaces. | [Design](https://github.com/geldmacher/design) |
+| `geldmacher-efficiency` | Helps simplify code, instructions, and delivery communication. | [Efficiency](https://github.com/geldmacher/efficiency) |
+| `geldmacher-security` | Reviews security risks and offers focused and full audit workflows. | [Security](https://github.com/geldmacher/security) |
 
 ## Grok Build
 
-In **Customize → Add → Import from GitHub**, enter `https://github.com/geldmacher/marketplace`, select the user scope, and install the plugins you want. Start a fresh Cloud Agent after installing or refreshing plugins. Use `/efficiency-install-release` and `/security-install-release` for the separate local release installers.
+In **Customize → Add → Import from GitHub**, enter `https://github.com/geldmacher/marketplace`, select the user scope, and install the plugins you want. Use the marketplace's **Refresh** control for updates. Enable automatic refresh when the import offers it. Reload the desktop app and start a fresh Cloud Agent to pick up updated versions.
 
 ## Codex
 
 ```sh
 codex plugin marketplace add geldmacher/marketplace
 codex plugin list
-codex plugin add geldmacher-security@geldmacher-marketplace
+codex plugin add '<plugin-id>@geldmacher-marketplace'
 codex plugin marketplace upgrade geldmacher-marketplace
 ```
 
-Choose any of `geldmacher-workflow`, `geldmacher-design`, `geldmacher-efficiency`, and `geldmacher-security` in place of `geldmacher-security`. In the desktop app, open the Plugins Directory and select **Geldmacher Marketplace**. Start a new task after installing or upgrading and verify the installed version. Keep one active source per plugin when switching to this catalog.
+Replace `<plugin-id>` with an ID from the table. In the desktop app, open the Plugins Directory and select **Geldmacher Marketplace**. Start a new task after installing or upgrading and verify the installed version.
+
+## OpenCode 2.1.2
+
+```sh
+opencode plugin add 'github:geldmacher/marketplace#main::path:opencode/<plugin-id>'
+opencode plugin check
+opencode plugin update 'github:geldmacher/marketplace#main::path:opencode/<plugin-id>'
+```
+
+Replace `<plugin-id>` with an ID from the table. Use a fresh session to check that the skills and commands load. The source follows the catalog branch, so OpenCode can pick up updates on its own.
+
+## Manual installation and migration
+
+The source repositories provide verified release ZIPs and host instructions for manual installation and rollback.
+
+When switching to this catalog, verify that it offers the desired release, then disable or remove the corresponding old installation before enabling the new one. Check the source and version in a fresh session. Development deployments use the instructions in the source repositories.
 
 ## Release synchronization
 
-`releases.json` records the release, tagged commit, and verified archive SHA-256 for each platform. GitHub Actions compares the latest stable releases against that record and promotes both platform packages together. Failed releases retain their previous package pair. The first snapshot requires all four pairs.
+`releases.json` records the release, tagged commit, and verified archive SHA-256 for each platform. GitHub Actions compares the latest stable releases against that record and promotes a plugin's platform packages together. Failed releases retain their previous package set. The first snapshot requires all four plugins.
 
 ### Configure release notifications
 

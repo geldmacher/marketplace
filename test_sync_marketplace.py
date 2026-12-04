@@ -18,6 +18,12 @@ def zip_bytes(plugin, host, release_version, extra=None):
     with ZipFile(data, "w") as archive:
         manifest = ZipInfo(f"{plugin}/.{host}-plugin/plugin.json")
         archive.writestr(manifest, json_bytes({"name": plugin, "version": release_version}))
+        if host == "opencode":
+            archive.writestr(ZipInfo(f"{plugin}/skills/example/SKILL.md"),
+                             "---\nname: example\ndescription: Example.\ndisable-model-invocation: true\n---\n\nRead [reference](reference.md).\n")
+            archive.writestr(ZipInfo(f"{plugin}/skills/example/reference.md"), "Reference")
+            archive.writestr(ZipInfo(f"{plugin}/commands/example.md"),
+                             '---\ndescription: "Example."\n---\n\nLoad the `example` skill.\n')
         if extra is not None:
             archive.writestr(extra, "invalid file")
     return data.getvalue()
@@ -37,7 +43,8 @@ def make_release(source, directory, tag="v1.0.0"):
         contents = zip_bytes(plugin, host, tag[1:])
         assets[name] = contents
         provenance["targets"][host] = {
-            "archive": name, "archive_sha256": sha256(contents), "root_directory": plugin, "file_count": 1,
+            "archive": name, "archive_sha256": sha256(contents), "root_directory": plugin,
+            "file_count": 4 if host == "opencode" else 1,
         }
     provenance["receipt_sha256"] = sha256(json_bytes(provenance))
     assets["provenance.json"] = json_bytes(provenance)
@@ -59,6 +66,11 @@ class MarketplaceTests(unittest.TestCase):
         files = {path.relative_to(self.root): path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
         self.assertEqual(len(json.loads(files[Path(".cursor-plugin/marketplace.json")])["plugins"]), 4)
         self.assertEqual(len(json.loads(files[Path(".agents/plugins/marketplace.json")])["plugins"]), 4)
+        package = Path("opencode/geldmacher-workflow")
+        self.assertEqual(json.loads(files[package / "package.json"])["version"], "1.0.0")
+        self.assertEqual(json.loads(files[package / "inventory.json"]),
+                         [{"name": "example", "description": "Example.", "command": True, "autoinvoke": False}])
+        self.assertEqual(files[package / "bundle/skills/example/reference.md"], b"Reference")
         self.assertEqual(synchronize(self.root, make_release), 0)
         self.assertEqual(files, {path.relative_to(self.root): path.read_bytes() for path in self.root.rglob("*") if path.is_file()})
 
@@ -68,7 +80,7 @@ class MarketplaceTests(unittest.TestCase):
         def fetch(source, download):
             result = make_release(source, download, "v1.1.0")
             if source == "security":
-                (download / "geldmacher-security-codex-v1.1.0.zip").write_bytes(b"corrupt")
+                (download / "geldmacher-security-opencode-v1.1.0.zip").write_bytes(b"corrupt")
             return result
 
         self.assertEqual(synchronize(self.root, fetch), 2)
@@ -76,6 +88,7 @@ class MarketplaceTests(unittest.TestCase):
         self.assertEqual(records["security"]["tag"], "v1.0.0")
         self.assertEqual(records["efficiency"]["tag"], "v1.1.0")
         self.assertEqual(json.loads((self.root / "grok-build/geldmacher-security/.cursor-plugin/plugin.json").read_bytes())["version"], "1.0.0")
+        self.assertEqual(json.loads((self.root / "opencode/geldmacher-security/package.json").read_bytes())["version"], "1.0.0")
 
     def test_missing_platform_keeps_the_first_catalog_unpublished(self):
         def fetch(source, download):
