@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "motion",
+  "version": "1.0.0",
+  "source": {
+    "type": "vendored",
+    "url": "https://github.com/motiondivision/ai-kit",
+    "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+    "archiveSha256": "2532187e0329adebd4e846ca30fd03be4dabe7bcaeabbedf971e3e11cce5db75"
+  },
+  "license": "MIT",
+  "capabilities": [
+    {
+      "id": "animation-implementation",
+      "title": "Motion implementation and free documentation",
+      "skill": "motion",
+      "fallback": false,
+      "triggers": [
+        "motion"
+      ],
+      "intents": {
+        "motion": "Implement or explain Motion APIs and web animations using the existing stack, local best practices and free documentation; excludes paid tools, automatic installation and migrations."
+      }
+    }
+  ],
+  "contributes": {
+    "skills": [
+      "skills/motion"
+    ],
+    "agents": [],
+    "rules": [],
+    "hooks": [],
+    "scripts": [],
+    "mcpServers": [
+      "mcp.json"
+    ]
+  }
+}

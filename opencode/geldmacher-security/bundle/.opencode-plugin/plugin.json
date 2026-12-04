@@ -1,0 +1,29 @@
+{
+  "name": "geldmacher-security",
+  "version": "0.6.0",
+  "description": "Reviews code for issues that can be abused in this system, and says when reachability is still unknown. For OpenCode 2.1.2.",
+  "author": {
+    "name": "Dennis Geldmacher",
+    "email": "geldmacher.dennis@outlook.de",
+    "url": "https://github.com/geldmacher"
+  },
+  "homepage": "https://github.com/geldmacher/security",
+  "repository": "https://github.com/geldmacher/security",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "audit",
+    "review",
+    "dependencies",
+    "authentication",
+    "coding-agents",
+    "cursor",
+    "grok-build",
+    "Grok Build",
+    "Grok Build (formerly Cursor)",
+    "codex",
+    "opencode"
+  ],
+  "skills": "./skills/",
+  "opencodeCompatibility": "2.1.2"
+}

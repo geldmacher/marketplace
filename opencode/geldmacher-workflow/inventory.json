@@ -1,0 +1,80 @@
+[
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Experimental: run requested Light/Dark sequences with independent review.",
+    "name": "auto-work"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Fix requested review findings within the approved plan.",
+    "name": "correct-work"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Recommend playbooks; apply human-selected methods.",
+    "name": "engineering-work"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Explain a Workflow iteration from plan onward, or an explicitly named part. Read-only.",
+    "name": "explain-work"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Implement a supplied plan artefact outside the host's built-in plan implementation. An explicit implement-work request or that handoff selects it; approving a plan does not.",
+    "name": "implement-work"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Save review-confirmed lessons when requested.",
+    "name": "learn-from-work"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Maintain project purpose, checks and agent guidance.",
+    "name": "maintain-workflow"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Plan repository implementation when requested.",
+    "name": "plan-work"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Review Workflow implementation or corrections against its plan, read-only.",
+    "name": "review-work"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Establish project purpose, checks and agent guidance.",
+    "name": "setup-workflow"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Create or maintain project verifiers.",
+    "name": "verification-work"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Summarize a Workflow task's documented progress, open points, and next action.",
+    "name": "work-status"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Assess a task's prerequisites and check coverage, read-only.",
+    "name": "workflow-doctor"
+  }
+]

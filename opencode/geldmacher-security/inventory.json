@@ -1,0 +1,20 @@
+[
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Review the current diff, the affected code, or a repository for security issues that can be abused in this system. Defaults to a quick pass unless the user asks for review or audit.",
+    "name": "security"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Run the full six-phase security audit. Use only when the user explicitly asks for an audit, a source pen-test, or a full end-to-end security review.",
+    "name": "security-audit"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Check, preview, configure, or remove Security's persistent guard in OpenCode's global AGENTS.md. Use for lasting preferences, not a one-off review. Does not edit opencode.json.",
+    "name": "security-guard-setup"
+  }
+]

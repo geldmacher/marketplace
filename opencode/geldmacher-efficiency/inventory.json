@@ -1,0 +1,32 @@
+[
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Optimize agent context in AGENTS.md, rules, skills, commands, and repeated tool output. Improve skill selection, remove duplication, and reduce unnecessary context loading while preserving required guidance.",
+    "name": "context-optimization"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Use when the user asks to review or simplify code or a design, assess task or verification effort, or draft a commit message, pull request text, release notes, or a change summary.",
+    "name": "efficiency"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Create, review, or refine project-specific RTK output filters for recurring commands while preserving errors, warnings, paths, exit status, and machine-consumed output.",
+    "name": "rtk-filter-design"
+  },
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Inspect or install Rust Token Killer (RTK); configure, verify, or remove its Grok Build (formerly Cursor) or Codex integration, including after external updates. Use rtk-update for version upgrades of an existing installation.",
+    "name": "rtk-setup"
+  },
+  {
+    "autoinvoke": false,
+    "command": true,
+    "description": "Update an existing Rust Token Killer (RTK) installation to the latest official stable release, then verify and adjust its host integration. Also use for update availability checks or previews; first installation and standalone integration setup belong to rtk-setup.",
+    "name": "rtk-update"
+  }
+]

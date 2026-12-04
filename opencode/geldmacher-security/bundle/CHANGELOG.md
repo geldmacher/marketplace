@@ -1,0 +1,54 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+## Unreleased
+
+## 0.6.0
+
+### Changed
+
+- Use the central Geldmacher Marketplace for installation and updates. Standardize the verified release ZIP instructions and keep developer deployments separate.
+
+### Removed
+
+- Remove the standalone marketplace and the previous release installer entry points.
+
+## 0.5.0
+
+- Use `/security-install-release` in Grok Build and `$geldmacher-security:security-install-release` in Codex. Older installers can continue to use the previous script address.
+- Document Marketplace installation for Grok Build and Codex alongside verified release installation, and notify the Geldmacher Marketplace after a stable release is published.
+
+## 0.4.0
+
+### Added
+
+- Add a Grok Build marketplace manifest so Security can be installed into a Grok Build account through Customize → Add → From GitHub Repository.
+
+## 0.3.0
+
+- Report harvest-now-decrypt-later and long-lived signature migration as transition exposure, separate from confirmed findings. The criteria are in the security skill's post-quantum reference and apply only when the change or audit scope contains key establishment, stored ciphertext, a public-key signature, or a security-sensitive hash.
+
+## 0.2.1
+
+- Name the desktop host Grok Build (formerly Cursor) in user-facing docs, manifest keywords, and reload hints. Install paths, the `cursor` host key, `.cursor-plugin/plugin.json`, and the `cursor` release archive stay unchanged.
+- Explain how to verify the local Grok Build plugin when a Marketplace copy with the same name is also installed.
+
+## 0.2.0
+
+- Use `/security-install-release` or `@security-install-release` to update in OpenCode. Give commands an ownership marker and preserve unrelated files during deploy and uninstall.
+- Describe shared OpenCode configuration without naming other plugins.
+
+## 0.1.0 - 2026-11-05
+
+### Fixed
+
+- Reject duplicate reachability statements and run report validation when the script is invoked through a symlink.
+- Derive review and audit summaries from the validated final findings.
+
+### Added
+
+- Initial Security plugin for Cursor, Codex, and OpenCode 2.1.2.
+- An always-on guard that stays silent unless the change touches a security-sensitive surface, plus optional Codex and OpenCode setup that previews a patch before editing global instructions.
+- The `security` skill with quick, review, and audit intensities. Audit follows the vendored Cloudflare six-phase method and keeps a finding confirmed only after an adversarial pass.
+- Report validation that checks `findings.json` against the vendored schema and the abuse-path / reachability standard.

@@ -19,7 +19,7 @@ The audit method is the Cloudflare [security-audit skill](https://github.com/clo
 
 ### 1. Install and activate
 
-Use the [installation request below](#install-from-a-release) or follow the [manual installation steps](docs/installation.md#manual-installation). Complete your app's [activation steps](docs/installation.md#finish-installation): reload Grok Build or, after installation is complete in Codex or OpenCode, start a new task or session.
+Install and update `geldmacher-security` from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). For manual installation, use the [verified release ZIP instructions](docs/installation.md#manual-installation).
 
 ### 2. Choose whether to use the persistent guard
 
@@ -77,47 +77,9 @@ Give your agent the task you want completed. In Grok Build, or once the optional
 
 The [usage guide](docs/usage.md) has copyable requests for Grok Build, Codex, and OpenCode.
 
-## Install from a release
+## Install and update
 
-For Grok Build and Codex, you can also [install Security from the Geldmacher marketplace](docs/installation.md#marketplace-installation).
-
-You need Grok Build (formerly Cursor), Codex, or OpenCode 2.1.2 with plugin support, **Node.js 22 or newer**, and access to GitHub. You do not need to clone this repository. OpenCode support is `@opencode/cli` 2.1.2, not the `opencode-ai` 1.x package. The Grok Build desktop package is still the `cursor` release archive.
-
-Copy this request into Grok Build, Codex, or OpenCode:
-
-```text
-Install the latest stable Security release from
-https://github.com/geldmacher/security for my current app.
-Follow https://github.com/geldmacher/security/blob/main/docs/installation.md,
-section "First installation without the skill".
-Verify the release before installing and tell me whether a reload or new task is needed.
-```
-
-Your agent downloads and verifies the release, installs it for your app, and reports any remaining activation step. For a manual installation, use the [latest stable GitHub Release](https://github.com/geldmacher/security/releases/latest) and follow the [verification and installation procedure](docs/installation.md#manual-installation).
-
-## Update from a release
-
-Use the installed update skill:
-
-**Grok Build:**
-
-```text
-/security-install-release Update Security to the latest stable GitHub Release for Grok Build.
-```
-
-**Codex:**
-
-```text
-$geldmacher-security:security-install-release Update Security to the latest stable GitHub Release for Codex.
-```
-
-**OpenCode:**
-
-```text
-@security-install-release Update Security to the latest stable GitHub Release for OpenCode.
-```
-
-If the skill is missing, use the installation request above. For manual updates, follow the [replacement and activation steps](docs/installation.md#manual-update). The [installation guide](docs/installation.md) also covers previews and recovery.
+Install and update this plugin from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). Select `geldmacher-security` and follow the steps for your host. For a manual installation or rollback, follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Development checkouts use the separate developer deployment workflow.
 
 ## Limits
 

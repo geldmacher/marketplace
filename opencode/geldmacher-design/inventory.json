@@ -1,0 +1,20 @@
+[
+  {
+    "autoinvoke": true,
+    "command": true,
+    "description": "Plan, build, critique, or refine website and web-app interfaces, including layout, accessibility, responsive behavior, and UI copy. Use for web UI tasks, not backend-only work or general code reviews. Also handles explicitly requested Design project operations.",
+    "name": "design"
+  },
+  {
+    "autoinvoke": false,
+    "command": true,
+    "description": "Execute the bundled web-interface design workflow when Design routes a task here or the user explicitly requests Impeccable. Supports new interfaces, redesigns, UX critiques, and focused refinements.",
+    "name": "impeccable"
+  },
+  {
+    "autoinvoke": false,
+    "command": true,
+    "description": "Implement web animations with Motion or CSS using platform-specific best practices and free official documentation. Use through Design for Motion API questions and animation implementation; excludes paid tools and automatic migrations.",
+    "name": "motion"
+  }
+]

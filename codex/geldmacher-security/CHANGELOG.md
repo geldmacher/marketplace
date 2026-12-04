@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.6.0
+
+### Changed
+
+- Use the central Geldmacher Marketplace for installation and updates. Standardize the verified release ZIP instructions and keep developer deployments separate.
+
+### Removed
+
+- Remove the standalone marketplace and the previous release installer entry points.
+
 ## 0.5.0
 
 - Use `/security-install-release` in Grok Build and `$geldmacher-security:security-install-release` in Codex. Older installers can continue to use the previous script address.

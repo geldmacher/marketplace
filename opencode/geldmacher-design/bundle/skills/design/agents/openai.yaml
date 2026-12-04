@@ -1,0 +1,7 @@
+interface:
+  display_name: "Design"
+  short_description: "Plan, build, review, and refine web interfaces"
+  brand_color: "#FF5C35"
+  default_prompt: "Use $design to critique this page and prioritize the three most useful improvements."
+policy:
+  allow_implicit_invocation: true
