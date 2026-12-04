@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
+from opencode_packages import package as opencode_package
 from sync_marketplace import HOSTS, INDEX, SOURCES, InvalidRelease, archive_files, json_bytes, sha256, synchronize
 
 
@@ -59,6 +60,24 @@ class MarketplaceTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
+
+    def test_native_opencode_selection_overrides_portable_frontmatter(self):
+        skill = Path("skills/example/SKILL.md")
+        for flag, disabled in (("true", "true"), ("false", "false")):
+            with self.subTest(flag=flag):
+                header = f"""---
+name: example
+description: Example.
+disable-model-invocation: {disabled}
+metadata:
+  opencode/autoinvoke: {flag}
+---
+
+Reference.
+"""
+                files = opencode_package("geldmacher-workflow", "1.0.0", {skill: (header.encode(), 0o644)})
+                inventory = json.loads(files[Path("inventory.json")][0])
+                self.assertEqual(inventory[0]["autoinvoke"], flag == "true")
 
     def test_import_and_repeat_does_not_change_the_snapshot(self):
         self.assertEqual(synchronize(self.root, make_release), 0)

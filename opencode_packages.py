@@ -41,9 +41,12 @@ def package(plugin, version, files):
             summary = summary[1:-1].replace("''", "'")
         if not isinstance(summary, str) or not summary:
             raise ValueError(f"invalid OpenCode skill description: {name}")
+        selection = re.search(r"^[ \t]+opencode/autoinvoke:[ \t]*(true|false)[ \t]*$", skill_header, re.M)
+        autoinvoke = selection[1] == "true" if selection else not re.search(
+            r"^disable-model-invocation:[ \t]*true[ \t]*$", skill_header, re.M)
         inventory.append({
             "name": name, "description": summary, "command": present,
-            "autoinvoke": not re.search(r"^disable-model-invocation:[ \t]*true\s*$", skill_header, re.M),
+            "autoinvoke": autoinvoke,
         })
     if not inventory or commands - {item["name"] for item in inventory}:
         raise ValueError("OpenCode command and skill inventory differs from the release")
