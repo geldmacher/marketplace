@@ -15,32 +15,32 @@
     }
   },
   "efficiency": {
-    "commit": "f16b9cef4d2586e08b3fff68bf4420c6fa3929df",
+    "commit": "69cfb47fda5bb826874582f4324834209a814428",
     "repository": "geldmacher/efficiency",
-    "tag": "v4.3.0",
+    "tag": "v5.0.0",
     "targets": {
       "codex": {
-        "archive": "geldmacher-efficiency-codex-v4.3.0.zip",
-        "sha256": "2dfbd05f6b3d659b70da54b70eaf17a83631c542d46e952a9fa764b64f8a22d4"
+        "archive": "geldmacher-efficiency-codex-v5.0.0.zip",
+        "sha256": "bb74005b96e96310a8ea8e5bccbc04ade57a5e176ae994ef669eea05ddb2b6ab"
       },
       "grok-build": {
-        "archive": "geldmacher-efficiency-cursor-v4.3.0.zip",
-        "sha256": "89a8f6233849e5a0c588a0cba7fa4eba0cff27979d00055f6547b195d8bbc2cd"
+        "archive": "geldmacher-efficiency-cursor-v5.0.0.zip",
+        "sha256": "f874c59fcc6f51daa6496a15485b591988590ef207dc5e7acea90ec14b83381f"
       }
     }
   },
   "security": {
-    "commit": "1d7c7c8f537cb37874818b37ea22c27715b2a8fb",
+    "commit": "396e90168c6f19b1e3e222ab1215c749cdc58085",
     "repository": "geldmacher/security",
-    "tag": "v0.4.0",
+    "tag": "v0.5.0",
     "targets": {
       "codex": {
-        "archive": "geldmacher-security-codex-v0.4.0.zip",
-        "sha256": "ce5525a2155e0d21f7a883f484fa3fb84e7798a4b381a308a7ed786733ff0752"
+        "archive": "geldmacher-security-codex-v0.5.0.zip",
+        "sha256": "aa24251cbc6372e9100231ffb305f7b4f7d844c7ef076bb88614458b9492dc5c"
       },
       "grok-build": {
-        "archive": "geldmacher-security-cursor-v0.4.0.zip",
-        "sha256": "e1edc16e347964a52da30c0cc4bb2419d57587b60f6d5db90120db4fb9e6a560"
+        "archive": "geldmacher-security-cursor-v0.5.0.zip",
+        "sha256": "bfcdbc6a0ab367f1d94453e73664806e6bfb73686f85c94d2c03c9a2d17a0d2d"
       }
     }
   },

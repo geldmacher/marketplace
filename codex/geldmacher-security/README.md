@@ -79,6 +79,8 @@ The [usage guide](docs/usage.md) has copyable requests for Grok Build, Codex, an
 
 ## Install from a release
 
+For Grok Build and Codex, you can also [install Security from the Geldmacher marketplace](docs/installation.md#marketplace-installation).
+
 You need Grok Build (formerly Cursor), Codex, or OpenCode 2.1.2 with plugin support, **Node.js 22 or newer**, and access to GitHub. You do not need to clone this repository. OpenCode support is `@opencode/cli` 2.1.2, not the `opencode-ai` 1.x package. The Grok Build desktop package is still the `cursor` release archive.
 
 Copy this request into Grok Build, Codex, or OpenCode:
@@ -100,19 +102,19 @@ Use the installed update skill:
 **Grok Build:**
 
 ```text
-/install-new-release-from-repo Update Security to the latest stable GitHub Release for Grok Build.
+/security-install-release Update Security to the latest stable GitHub Release for Grok Build.
 ```
 
 **Codex:**
 
 ```text
-$geldmacher-security:install-new-release-from-repo Update Security to the latest stable GitHub Release for Codex.
+$geldmacher-security:security-install-release Update Security to the latest stable GitHub Release for Codex.
 ```
 
 **OpenCode:**
 
 ```text
-@install-new-release-from-repo Update Security to the latest stable GitHub Release for OpenCode.
+@security-install-release Update Security to the latest stable GitHub Release for OpenCode.
 ```
 
 If the skill is missing, use the installation request above. For manual updates, follow the [replacement and activation steps](docs/installation.md#manual-update). The [installation guide](docs/installation.md) also covers previews and recovery.
