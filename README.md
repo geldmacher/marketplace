@@ -11,7 +11,7 @@ Install Workflow, Design, Efficiency, and Security from a single source. The cat
 
 ## Grok Build
 
-In **Customize → Add → Import from GitHub**, enter `https://github.com/geldmacher/marketplace`, select the user scope, and install the plugins you want. Use the marketplace's **Refresh** control for updates. Enable automatic refresh when the import offers it. Reload the desktop app and start a fresh Cloud Agent to pick up updated versions.
+In **Customize → Marketplace → Add Marketplace → Import from GitHub**, enter `https://github.com/geldmacher/marketplace`, select the user scope, and install the plugins you want. For a personal import with no **Refresh** control, import the same URL again. The existing source and installed selections stay in place. Where Grok Build offers **Refresh** or automatic refresh for the source, use that control. Start a fresh Cloud Agent to pick up updated versions.
 
 ## Codex
 
