@@ -25,19 +25,11 @@ Send this as a message to your assistant. Commands are optional: describe the ou
 
 Critique and review report findings; shape produces a plan. Implementation needs an explicit request. See [worked examples](https://github.com/geldmacher/design/blob/main/docs/usage.md#recommended-workflows) and [how to work efficiently](https://github.com/geldmacher/design/blob/main/docs/usage.md#work-efficiently) for prompts, expected results, and focused checks.
 
-## Install this package
+## Install and update
 
-Follow the [release ZIP instructions](docs/installation.md#install-from-a-github-release) to verify your download, then complete the Grok Build (formerly Cursor) installation step. Node.js 22+ is required by the plugin.
+Use the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace) when it supports your host, or follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Design requires Node.js 22 or newer.
 
-After installation, reload Grok Build (formerly Cursor) and review changed hook permissions before granting trust. Fresh macOS installs live in `Grok Build.app`; updated installs remain `Cursor.app`. Plugin files stay under `~/.cursor/plugins/local/`.
-
-Prefer asking your agent to install? Copy the [release installation prompt](docs/installation.md#ask-your-agent-to-install).
-
-## Update from a release
-
-Download and verify the latest release ZIP, then follow the [manual update steps](docs/installation.md#update-manually) to replace the complete package and repeat activation.
-
-For agent-assisted updates on macOS or Linux, open the Design source checkout and invoke `/install-new-release-from-repo`. This skill installs the latest stable release and is available only in the source checkout. Use the [update prompt](docs/installation.md#update-through-your-agent) if you need the agent to prepare that checkout.
+Reload the desktop app after installing. On macOS, it may be named `Grok Build.app` or `Cursor.app`. Local plugins use `~/.cursor/plugins/local/`.
 
 ## Your project, your decisions
 
