@@ -30,11 +30,17 @@ Replace `<plugin-id>` with an ID from the table. In the desktop app, open the Pl
 
 ```sh
 opencode plugin add 'github:geldmacher/marketplace#main::path:opencode/<plugin-id>'
+opencode plugin list
+```
+
+Replace `<plugin-id>` with an ID from the table. In OpenCode 2.1.2, repeat `opencode plugin list` until it shows the Marketplace plugins you installed. Once they appear, you can check for updates or update a plugin.
+
+```sh
 opencode plugin check
 opencode plugin update 'github:geldmacher/marketplace#main::path:opencode/<plugin-id>'
 ```
 
-Replace `<plugin-id>` with an ID from the table. Use a fresh session to check that the skills and commands load. The source follows the catalog branch, so OpenCode can pick up updates on its own.
+Use a fresh session to check that the skills and commands load. The source follows the catalog branch, so OpenCode can pick up updates on its own.
 
 ## Manual installation and migration
 
