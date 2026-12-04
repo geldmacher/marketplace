@@ -16,7 +16,8 @@ TREE = "b" * 40
 def zip_bytes(plugin, host, release_version, extra=None):
     data = io.BytesIO()
     with ZipFile(data, "w") as archive:
-        archive.writestr(f"{plugin}/.{host}-plugin/plugin.json", json_bytes({"name": plugin, "version": release_version}))
+        manifest = ZipInfo(f"{plugin}/.{host}-plugin/plugin.json")
+        archive.writestr(manifest, json_bytes({"name": plugin, "version": release_version}))
         if extra is not None:
             archive.writestr(extra, "invalid file")
     return data.getvalue()
