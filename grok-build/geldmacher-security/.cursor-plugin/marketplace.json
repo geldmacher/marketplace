@@ -1,0 +1,12 @@
+{
+  "name": "geldmacher-security",
+  "owner": {
+    "name": "Geldmacher"
+  },
+  "plugins": [
+    {
+      "name": "geldmacher-security",
+      "source": "."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "design": {
+    "commit": "1837fdcbd8660d905553c387a13e3cead8e9f6ad",
+    "repository": "geldmacher/design",
+    "tag": "v0.29.5",
+    "targets": {
+      "codex": {
+        "archive": "geldmacher-design-codex-v0.29.5.zip",
+        "sha256": "5a78b1443110e1e49cd1545455bd1cfed478422f804a3fb8ed7fda071675ea3b"
+      },
+      "grok-build": {
+        "archive": "geldmacher-design-cursor-v0.29.5.zip",
+        "sha256": "e81ec24a080f397f429fb8cacd571d1041ba52520580b5f9d1cd09fa6c8ba1e2"
+      }
+    }
+  },
+  "efficiency": {
+    "commit": "f16b9cef4d2586e08b3fff68bf4420c6fa3929df",
+    "repository": "geldmacher/efficiency",
+    "tag": "v4.3.0",
+    "targets": {
+      "codex": {
+        "archive": "geldmacher-efficiency-codex-v4.3.0.zip",
+        "sha256": "2dfbd05f6b3d659b70da54b70eaf17a83631c542d46e952a9fa764b64f8a22d4"
+      },
+      "grok-build": {
+        "archive": "geldmacher-efficiency-cursor-v4.3.0.zip",
+        "sha256": "89a8f6233849e5a0c588a0cba7fa4eba0cff27979d00055f6547b195d8bbc2cd"
+      }
+    }
+  },
+  "security": {
+    "commit": "1d7c7c8f537cb37874818b37ea22c27715b2a8fb",
+    "repository": "geldmacher/security",
+    "tag": "v0.4.0",
+    "targets": {
+      "codex": {
+        "archive": "geldmacher-security-codex-v0.4.0.zip",
+        "sha256": "ce5525a2155e0d21f7a883f484fa3fb84e7798a4b381a308a7ed786733ff0752"
+      },
+      "grok-build": {
+        "archive": "geldmacher-security-cursor-v0.4.0.zip",
+        "sha256": "e1edc16e347964a52da30c0cc4bb2419d57587b60f6d5db90120db4fb9e6a560"
+      }
+    }
+  },
+  "workflow": {
+    "commit": "49fc8b169a38dc12ec59bc25bf65ca5e79e8d8f5",
+    "repository": "geldmacher/workflow",
+    "tag": "v7.16.0",
+    "targets": {
+      "codex": {
+        "archive": "geldmacher-workflow-codex-v7.16.0.zip",
+        "sha256": "322bc84cb3e4be6d76a650e6809290785bd81debb7e703d16b94b7a143d951c1"
+      },
+      "grok-build": {
+        "archive": "geldmacher-workflow-cursor-v7.16.0.zip",
+        "sha256": "42133e25aa07c60b9112f0252311fb405523ee81874015553dabe6dc7b2d2e7e"
+      }
+    }
+  }
+}

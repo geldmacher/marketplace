@@ -1,0 +1,24 @@
+{
+  "name": "geldmacher-marketplace",
+  "owner": {
+    "name": "Geldmacher"
+  },
+  "plugins": [
+    {
+      "name": "geldmacher-workflow",
+      "source": "grok-build/geldmacher-workflow"
+    },
+    {
+      "name": "geldmacher-design",
+      "source": "grok-build/geldmacher-design"
+    },
+    {
+      "name": "geldmacher-efficiency",
+      "source": "grok-build/geldmacher-efficiency"
+    },
+    {
+      "name": "geldmacher-security",
+      "source": "grok-build/geldmacher-security"
+    }
+  ]
+}

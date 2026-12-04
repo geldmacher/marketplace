@@ -1,0 +1,105 @@
+import io
+import json
+import stat
+import tempfile
+import unittest
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo
+
+from sync_marketplace import HOSTS, INDEX, SOURCES, InvalidRelease, archive_files, json_bytes, sha256, synchronize
+
+
+COMMIT = "a" * 40
+TREE = "b" * 40
+
+
+def zip_bytes(plugin, host, release_version, extra=None):
+    data = io.BytesIO()
+    with ZipFile(data, "w") as archive:
+        archive.writestr(f"{plugin}/.{host}-plugin/plugin.json", json_bytes({"name": plugin, "version": release_version}))
+        if extra is not None:
+            archive.writestr(extra, "invalid file")
+    return data.getvalue()
+
+
+def make_release(source, directory, tag="v1.0.0"):
+    plugin = f"geldmacher-{source}"
+    provenance = {
+        "schema": 2, "kind": "github-release-provenance", "plugin": plugin,
+        "repository": f"geldmacher/{source}", "tag": tag, "version": tag[1:],
+        "source": {"clean": True, "commit_sha": COMMIT, "tree_sha": TREE},
+        "release_gate": {"result": "passed"}, "targets": {},
+    }
+    assets = {}
+    for host in HOSTS:
+        name = f"{plugin}-{host}-{tag}.zip"
+        contents = zip_bytes(plugin, host, tag[1:])
+        assets[name] = contents
+        provenance["targets"][host] = {
+            "archive": name, "archive_sha256": sha256(contents), "root_directory": plugin, "file_count": 1,
+        }
+    provenance["receipt_sha256"] = sha256(json_bytes(provenance))
+    assets["provenance.json"] = json_bytes(provenance)
+    for name, contents in assets.items():
+        (directory / name).write_bytes(contents)
+    (directory / "SHA256SUMS").write_text("".join(f"{sha256(contents)}  {name}\n" for name, contents in assets.items()))
+    return tag, COMMIT, TREE
+
+
+class MarketplaceTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+
+    def test_import_and_repeat_does_not_change_the_snapshot(self):
+        self.assertEqual(synchronize(self.root, make_release), 0)
+        self.assertEqual(set(json.loads((self.root / INDEX).read_bytes())), set(SOURCES))
+        files = {path.relative_to(self.root): path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        self.assertEqual(len(json.loads(files[Path(".cursor-plugin/marketplace.json")])["plugins"]), 4)
+        self.assertEqual(len(json.loads(files[Path(".agents/plugins/marketplace.json")])["plugins"]), 4)
+        self.assertEqual(synchronize(self.root, make_release), 0)
+        self.assertEqual(files, {path.relative_to(self.root): path.read_bytes() for path in self.root.rglob("*") if path.is_file()})
+
+    def test_invalid_archive_preserves_its_pair_while_valid_plugin_advances(self):
+        self.assertEqual(synchronize(self.root, make_release), 0)
+
+        def fetch(source, download):
+            result = make_release(source, download, "v1.1.0")
+            if source == "security":
+                (download / "geldmacher-security-codex-v1.1.0.zip").write_bytes(b"corrupt")
+            return result
+
+        self.assertEqual(synchronize(self.root, fetch), 2)
+        records = json.loads((self.root / INDEX).read_bytes())
+        self.assertEqual(records["security"]["tag"], "v1.0.0")
+        self.assertEqual(records["efficiency"]["tag"], "v1.1.0")
+        self.assertEqual(json.loads((self.root / "grok-build/geldmacher-security/.cursor-plugin/plugin.json").read_bytes())["version"], "1.0.0")
+
+    def test_missing_platform_keeps_the_first_catalog_unpublished(self):
+        def fetch(source, download):
+            result = make_release(source, download)
+            if source == "design":
+                (download / "geldmacher-design-codex-v1.0.0.zip").unlink()
+            return result
+
+        self.assertEqual(synchronize(self.root, fetch), 1)
+        self.assertFalse((self.root / INDEX).exists())
+        self.assertFalse(any((self.root / "grok-build").iterdir()))
+
+    def test_refuses_path_escape_and_symbolic_link(self):
+        plugin = "geldmacher-security"
+        with self.assertRaises(InvalidRelease):
+            archive_files(zip_bytes(plugin, "cursor", "1.0.0", f"{plugin}/../outside"), plugin, "cursor", "1.0.0", 2)
+        data = io.BytesIO()
+        linked = ZipInfo(f"{plugin}/link")
+        linked.create_system = 3
+        linked.external_attr = (stat.S_IFLNK | 0o777) << 16
+        with ZipFile(data, "w") as archive:
+            archive.writestr(linked, "outside")
+        with self.assertRaises(InvalidRelease):
+            archive_files(data.getvalue(), plugin, "cursor", "1.0.0", 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

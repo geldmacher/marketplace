@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/motiondivision/ai-kit",
+  "branch": "main",
+  "version": "1.0.0",
+  "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+  "license": "MIT",
+  "archive": {
+    "url": "https://codeload.github.com/motiondivision/ai-kit/zip/293de53a125d2f1626a5a315fe33d99b0b5349a6",
+    "sha256": "2532187e0329adebd4e846ca30fd03be4dabe7bcaeabbedf971e3e11cce5db75"
+  }
+}

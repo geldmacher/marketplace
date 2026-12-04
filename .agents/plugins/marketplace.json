@@ -1,0 +1,56 @@
+{
+  "interface": {
+    "displayName": "Geldmacher Marketplace"
+  },
+  "name": "geldmacher-marketplace",
+  "plugins": [
+    {
+      "category": "Productivity",
+      "name": "geldmacher-workflow",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./codex/geldmacher-workflow",
+        "source": "local"
+      }
+    },
+    {
+      "category": "Productivity",
+      "name": "geldmacher-design",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./codex/geldmacher-design",
+        "source": "local"
+      }
+    },
+    {
+      "category": "Productivity",
+      "name": "geldmacher-efficiency",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./codex/geldmacher-efficiency",
+        "source": "local"
+      }
+    },
+    {
+      "category": "Productivity",
+      "name": "geldmacher-security",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./codex/geldmacher-security",
+        "source": "local"
+      }
+    }
+  ]
+}

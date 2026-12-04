@@ -1,0 +1,49 @@
+{
+  "name": "geldmacher-efficiency",
+  "version": "4.3.0",
+  "description": "Helps coding agents choose simpler solutions, keep context lean, and communicate clearly. For Grok Build (formerly Cursor) and Codex.",
+  "author": {
+    "name": "Dennis Geldmacher",
+    "email": "geldmacher.dennis@outlook.de",
+    "url": "https://github.com/geldmacher"
+  },
+  "homepage": "https://github.com/geldmacher/efficiency",
+  "repository": "https://github.com/geldmacher/efficiency",
+  "license": "MIT",
+  "keywords": [
+    "simplicity",
+    "coding-agents",
+    "cursor",
+    "grok-build",
+    "codex",
+    "context",
+    "refactoring",
+    "review",
+    "over-engineering",
+    "yagni",
+    "kiss",
+    "dry",
+    "rtk"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Efficiency",
+    "shortDescription": "Simpler code. Leaner context. Clearer answers.",
+    "longDescription": "Efficiency helps coding agents choose simpler solutions, keep context lean, and communicate clearly. Its Evidence-Guided Simplicity approach supports coding, refactoring, and technical design, with verification matched to the task. Includes optional RTK setup and concise-response guidance.",
+    "developerName": "Dennis Geldmacher",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/geldmacher/efficiency",
+    "defaultPrompt": [
+      "Review my current changes for unnecessary complexity.",
+      "Find repeated instructions in this project's agent context.",
+      "Suggest the smallest sufficient verification for this change."
+    ],
+    "logo": "./assets/logo.svg",
+    "screenshots": []
+  }
+}
