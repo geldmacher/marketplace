@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.6.2
+
+### Fixed
+
+- Clarify that references to the original `SKILL.md` point to `audit-guide.md` in the Codex and Grok Build packages.
+
 ## 0.6.1
 
 ### Fixed

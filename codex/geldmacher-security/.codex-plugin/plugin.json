@@ -1,6 +1,6 @@
 {
   "name": "geldmacher-security",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Reviews code for issues that can be abused in this system, and says when reachability is still unknown. Works in Grok Build (formerly Cursor), Codex, and OpenCode.",
   "author": {
     "name": "Dennis Geldmacher",

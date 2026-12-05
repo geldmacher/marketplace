@@ -24,7 +24,7 @@ Write `findings.json` outside the target repository, under `~/security-reports/<
 
 Use this level only when the user explicitly asks for an audit, a source pen-test, or a full end-to-end review, or invokes `security-audit`.
 
-Follow the six phases in [the vendored Cloudflare skill](audit-guide.md):
+Follow the six phases in [the Cloudflare audit guide `audit-guide.md`](audit-guide.md). In the vendored references, `SKILL.md` means this guide.
 
 1. Reconnaissance — [RECONNAISSANCE.md](RECONNAISSANCE.md)
 2. Coverage-led hunting — [HUNTING.md](HUNTING.md) and [ATTACK-CLASSES.md](ATTACK-CLASSES.md), plus the domain files that the attack-class index selects. When reconnaissance shows key establishment, stored ciphertext, a public-key signature, or a security-sensitive hash inside the scope, the parent also applies [post-quantum.md](post-quantum.md) to those paths. Do not add a coverage unit whose purpose is searching for algorithm names, and do not paste that reference into a hunter prompt as a vendored attack-class block.
