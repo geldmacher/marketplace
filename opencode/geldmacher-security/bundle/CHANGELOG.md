@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.6.1
+
+### Fixed
+
+- Show short Security skill names in Codex and list each skill once in the Grok Build slash menu. Ship the Cloudflare audit guide as a reference in both packages.
+
 ## 0.6.0
 
 ### Changed

@@ -2,7 +2,7 @@
   "name": "geldmacher-security",
   "displayName": "Security",
   "description": "Reviews code for issues that can be abused in this system, and says when reachability is still unknown. Works in Grok Build (formerly Cursor), Codex, and OpenCode.",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "author": {
     "name": "Dennis Geldmacher",
     "email": "geldmacher.dennis@outlook.de"
@@ -31,7 +31,6 @@
     "authentication"
   ],
   "logo": "assets/logo.svg",
-  "commands": "./commands/",
   "agents": "./agents/",
   "skills": [
     "./skills/security/SKILL.md",

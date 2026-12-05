@@ -23,6 +23,6 @@ The diff, the affected modules, and their data flows. Run the deterministic scan
 
 ## Audit
 
-Only for an explicit audit, pen-test of the source, or full end-to-end review. Follow the six phases in [the vendored Cloudflare skill](references/SKILL.md), using the phase and attack-class files beside it. Scope is the repository or the paths the user names. No live probing.
+Only for an explicit audit, pen-test of the source, or full end-to-end review. Follow the six phases in [the vendored Cloudflare skill](references/audit-guide.md), using the phase and attack-class files beside it. Scope is the repository or the paths the user names. No live probing.
 
 After candidates exist, use [the auditor](references/auditor.md). In Grok Build, delegate to the read-only `security-auditor` agent. In Codex or OpenCode, delegate a read-only pass with that reference as its instructions. A finding stays `confirmed` only when that pass does not disprove it. Validate the final findings before writing the summary. Also run the vendored coverage-ledger validator when the audit writes a ledger.
