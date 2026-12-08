@@ -26,6 +26,8 @@ codex plugin marketplace upgrade geldmacher-marketplace
 
 Replace `<plugin-id>` with an ID from the table. In the desktop app, open the Plugins Directory and select **Geldmacher Marketplace**. Start a new task after installing or upgrading and verify the installed version.
 
+When Security supplies a Guard hook, trust it in `/hooks` (or **Settings → Hooks**) and start a fresh task. The hook reads the active plugin bundle. Check for pending hook review after an update. Resumed or forked tasks keep their previously loaded context. Start a fresh task after updating or removing Security to pick up that change.
+
 ## OpenCode 2.1.2
 
 ```sh
@@ -42,6 +44,8 @@ opencode plugin update 'github:geldmacher/marketplace#main::path:opencode/<plugi
 
 Use a fresh session to check that the skills and commands load. The source follows the catalog branch, so OpenCode can pick up updates on its own.
 
+Security releases that declare Guard activation load it from the active Marketplace package. No global instruction file is required.
+
 ## Manual installation and migration
 
 The source repositories provide verified release ZIPs and host instructions for manual installation and rollback.
@@ -51,6 +55,8 @@ When switching to this catalog, verify that it offers the desired release, then 
 ## Release synchronization
 
 `releases.json` records the release, tagged commit, and verified archive SHA-256 for each platform. GitHub Actions compares the latest stable releases against that record and promotes a plugin's platform packages together. Failed releases retain their previous package set. The first snapshot requires all four plugins.
+
+If a Security release that declares the OpenCode guard was imported with an older importer, rerun synchronization after the importer update. It verifies the original release again and refreshes the generated OpenCode package for the existing tag. OpenCode can pick up the repaired package from the new Marketplace commit.
 
 ### Configure release notifications
 

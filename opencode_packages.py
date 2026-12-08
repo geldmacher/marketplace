@@ -6,6 +6,8 @@ from pathlib import Path
 SDK_VERSION = "2.1.2"
 SKILL_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 HEADER = re.compile(r"^---\r?\n(.*?)\r?\n---\r?\n", re.S)
+SECURITY_MANIFEST = Path(".opencode-plugin/plugin.json")
+SECURITY_GUARD = Path("skills/security-guard-setup/references/security-guard.md")
 
 
 def json_file(value):
@@ -50,12 +52,19 @@ def package(plugin, version, files):
         })
     if not inventory or commands - {item["name"] for item in inventory}:
         raise ValueError("OpenCode command and skill inventory differs from the release")
+    manifest = {
+        "name": plugin, "version": version, "type": "module", "exports": {".": "./index.mjs"},
+        "dependencies": {"@opencode/plugin": SDK_VERSION},
+    }
+    if plugin == "geldmacher-security" and SECURITY_MANIFEST in files:
+        release_manifest = json.loads(files[SECURITY_MANIFEST][0])
+        if release_manifest.get("securityGuard") is True:
+            if SECURITY_GUARD not in files or not files[SECURITY_GUARD][0].decode("utf-8").strip():
+                raise ValueError("OpenCode release declares a Security Guard but its guard text is missing or empty")
+            manifest["securityGuard"] = True
     return {
         **{Path("bundle") / path: entry for path, entry in files.items()},
-        Path("package.json"): json_file({
-            "name": plugin, "version": version, "type": "module", "exports": {".": "./index.mjs"},
-            "dependencies": {"@opencode/plugin": SDK_VERSION},
-        }),
+        Path("package.json"): json_file(manifest),
         Path("inventory.json"): json_file(inventory),
         Path("index.mjs"): (Path(__file__).with_name("opencode_adapter.mjs").read_bytes(), 0o644),
     }
