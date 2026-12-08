@@ -8,6 +8,12 @@
   {
     "autoinvoke": false,
     "command": true,
+    "description": "Install, update, inspect, or roll back Design from its published GitHub releases when explicitly requested.",
+    "name": "design-install-release"
+  },
+  {
+    "autoinvoke": false,
+    "command": true,
     "description": "Execute the bundled web-interface design workflow when Design routes a task here or the user explicitly requests Impeccable. Supports new interfaces, redesigns, UX critiques, and focused refinements.",
     "name": "impeccable"
   },

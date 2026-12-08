@@ -1,0 +1,5 @@
+interface:
+  display_name: "Install Design Release"
+  short_description: "Install Design from verified GitHub releases"
+policy:
+  allow_implicit_invocation: false

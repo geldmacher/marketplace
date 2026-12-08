@@ -8,6 +8,24 @@ Install and update Design from the [Geldmacher Marketplace](https://github.com/g
 
 Use the package key `cursor` for Grok Build (formerly Cursor) desktop, `codex` for Codex, and `opencode` for OpenCode 2.1.2. Design requires Node.js 22 or newer.
 
+
+## Install or update with the release skill
+
+Choose `design-install-release` in your host and ask it to install, update, or preview the stable Design release. The skill uses this plugin's verified GitHub release ZIP for one host. It works from an installed package or its source checkout, and it can run without a Marketplace installation.
+
+From the source checkout, use Node.js 22 or later and run these steps with the intended host (`cursor`, `codex`, or `opencode`). Set `release_dir` to a new directory before downloading. Preview and apply use the same verified files.
+
+```sh
+npm run install:release -- --host cursor --download-dir "$release_dir"
+npm run install:release -- --host cursor --release-dir "$release_dir" --dry-run
+# After checking Customize, set archive_sha256 to the hash shown by the preview.
+npm run install:release -- --host cursor --release-dir "$release_dir" --archive-sha256 "$archive_sha256" --confirm-local-source
+```
+
+Use `--confirm-local-source` only for Grok Build. Check Customize and disable an active Marketplace copy before applying. For Codex and OpenCode, use the same archive hash and omit that flag. If the files change, preview them again.
+
+For rollback, download the verified assets for the chosen older release as described below, preview that directory, and use `--replace-existing` only after approving the replacement. If switching installation sources, disable the old copy before activating the new one. Check the version and source in a fresh session.
+
 ## Manual installation
 
 1. Select the [latest stable release](https://github.com/geldmacher/design/releases/latest) and retain that tag throughout. Download `geldmacher-design-<host>-<tag>.zip`, `SHA256SUMS`, and `provenance.json` from that release.
@@ -27,7 +45,7 @@ Reload Grok Build, review changed hook permissions before granting trust, and st
 Run the following from the download directory. On macOS or Linux, replace the example version and editor in the archive name as needed:
 
 ```sh
-archive="geldmacher-design-cursor-v0.29.5.zip"
+archive="geldmacher-design-cursor-v0.31.0.zip"
 
 verify_release_file() {
   file="$1"
@@ -49,7 +67,7 @@ verify_release_file "provenance.json"
 On Windows PowerShell:
 
 ```powershell
-$archive = "geldmacher-design-cursor-v0.29.5.zip"
+$archive = "geldmacher-design-cursor-v0.31.0.zip"
 $files = @($archive, "provenance.json")
 $checksumLines = Get-Content -LiteralPath .\SHA256SUMS
 
