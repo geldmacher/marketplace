@@ -4,9 +4,10 @@ import stat
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile, ZipInfo
 
-from opencode_packages import package as opencode_package
+from opencode_packages import SECURITY_GUARD, SECURITY_MANIFEST, package as opencode_package
 from sync_marketplace import HOSTS, INDEX, SOURCES, InvalidRelease, archive_files, json_bytes, sha256, synchronize
 
 
@@ -14,11 +15,14 @@ COMMIT = "a" * 40
 TREE = "b" * 40
 
 
-def zip_bytes(plugin, host, release_version, extra=None):
+def zip_bytes(plugin, host, release_version, extra=None, *, security_guard=False):
     data = io.BytesIO()
     with ZipFile(data, "w") as archive:
-        manifest = ZipInfo(f"{plugin}/.{host}-plugin/plugin.json")
-        archive.writestr(manifest, json_bytes({"name": plugin, "version": release_version}))
+        manifest = {"name": plugin, "version": release_version}
+        if security_guard:
+            manifest["securityGuard"] = True
+            archive.writestr(ZipInfo(f"{plugin}/{SECURITY_GUARD}"), "Packaged guard.")
+        archive.writestr(ZipInfo(f"{plugin}/.{host}-plugin/plugin.json"), json_bytes(manifest))
         if host == "opencode":
             archive.writestr(ZipInfo(f"{plugin}/skills/example/SKILL.md"),
                              "---\nname: example\ndescription: Example.\ndisable-model-invocation: true\n---\n\nRead [reference](reference.md).\n")
@@ -30,7 +34,7 @@ def zip_bytes(plugin, host, release_version, extra=None):
     return data.getvalue()
 
 
-def make_release(source, directory, tag="v1.0.0"):
+def make_release(source, directory, tag="v1.0.0", *, security_guard=False):
     plugin = f"geldmacher-{source}"
     provenance = {
         "schema": 2, "kind": "github-release-provenance", "plugin": plugin,
@@ -41,11 +45,12 @@ def make_release(source, directory, tag="v1.0.0"):
     assets = {}
     for host in HOSTS:
         name = f"{plugin}-{host}-{tag}.zip"
-        contents = zip_bytes(plugin, host, tag[1:])
+        declare_guard = security_guard and source == "security" and host == "opencode"
+        contents = zip_bytes(plugin, host, tag[1:], security_guard=declare_guard)
         assets[name] = contents
         provenance["targets"][host] = {
             "archive": name, "archive_sha256": sha256(contents), "root_directory": plugin,
-            "file_count": 4 if host == "opencode" else 1,
+            "file_count": (4 if host == "opencode" else 1) + int(declare_guard),
         }
     provenance["receipt_sha256"] = sha256(json_bytes(provenance))
     assets["provenance.json"] = json_bytes(provenance)
@@ -79,6 +84,30 @@ Reference.
                 inventory = json.loads(files[Path("inventory.json")][0])
                 self.assertEqual(inventory[0]["autoinvoke"], flag == "true")
 
+    def test_only_declared_security_releases_enable_the_open_code_guard(self):
+        skill = Path("skills/example/SKILL.md")
+        for plugin, declared, enabled in (
+            ("geldmacher-security", False, False),
+            ("geldmacher-security", True, True),
+            ("geldmacher-workflow", True, False),
+        ):
+            with self.subTest(plugin=plugin, declared=declared):
+                manifest = {"name": plugin}
+                if declared:
+                    manifest["securityGuard"] = True
+                files = {
+                    SECURITY_MANIFEST: (json_bytes(manifest), 0o644),
+                    SECURITY_GUARD: (b"Packaged guard.", 0o644),
+                    skill: (b"---\nname: example\ndescription: Example.\n---\n", 0o644),
+                }
+                wrapped = opencode_package(plugin, "1.0.0", files)
+                self.assertEqual("securityGuard" in json.loads(wrapped[Path("package.json")][0]), enabled)
+                self.assertEqual(wrapped[Path("bundle") / SECURITY_GUARD][0], b"Packaged guard.")
+                if enabled:
+                    del files[SECURITY_GUARD]
+                    with self.assertRaisesRegex(ValueError, "guard text is missing"):
+                        opencode_package(plugin, "1.0.0", files)
+
     def test_import_and_repeat_does_not_change_the_snapshot(self):
         self.assertEqual(synchronize(self.root, make_release), 0)
         self.assertEqual(set(json.loads((self.root / INDEX).read_bytes())), set(SOURCES))
@@ -92,6 +121,41 @@ Reference.
         self.assertEqual(files[package / "bundle/skills/example/reference.md"], b"Reference")
         self.assertEqual(synchronize(self.root, make_release), 0)
         self.assertEqual(files, {path.relative_to(self.root): path.read_bytes() for path in self.root.rglob("*") if path.is_file()})
+
+    def test_repairs_the_open_code_guard_for_an_already_verified_tag(self):
+        manifest = Path("package.json")
+        entrypoint = Path("index.mjs")
+
+        def guarded_release(source, directory):
+            return make_release(source, directory, security_guard=True)
+
+        def legacy_wrapper(plugin, version, files):
+            packaged = opencode_package(plugin, version, files)
+            if plugin == "geldmacher-security":
+                previous = json.loads(packaged[manifest][0])
+                del previous["securityGuard"]
+                packaged[manifest] = json_bytes(previous), 0o644
+                packaged[entrypoint] = b"// Legacy adapter without the guard", 0o644
+            return packaged
+
+        with patch("sync_marketplace.opencode_package", side_effect=legacy_wrapper):
+            self.assertEqual(synchronize(self.root, guarded_release), 0)
+        installed = self.root / "opencode/geldmacher-security"
+        self.assertNotIn("securityGuard", json.loads((installed / manifest).read_bytes()))
+        before = {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+
+        self.assertEqual(synchronize(self.root, make_release), 2)
+        self.assertEqual(before, {path: path.read_bytes() for path in before})
+        self.assertEqual(synchronize(self.root, guarded_release), 0)
+        self.assertIs(json.loads((installed / manifest).read_bytes())["securityGuard"], True)
+        self.assertEqual((installed / entrypoint).read_bytes(), Path(__file__).with_name("opencode_adapter.mjs").read_bytes())
+        self.assertEqual(before.keys(), {path for path in self.root.rglob("*") if path.is_file()})
+        self.assertEqual({path for path, data in before.items() if path.read_bytes() != data},
+                         {installed / manifest, installed / entrypoint})
+
+        with patch("sync_marketplace.publish_packages") as publish:
+            self.assertEqual(synchronize(self.root, guarded_release), 0)
+            publish.assert_not_called()
 
     def test_invalid_archive_preserves_its_pair_while_valid_plugin_advances(self):
         self.assertEqual(synchronize(self.root, make_release), 0)

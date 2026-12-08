@@ -216,6 +216,18 @@ def publish_packages(root, source, packages):
             raise
 
 
+def security_guard_needs_refresh(root, package):
+    manifest = Path("package.json")
+    if load_json(package[manifest][0]).get("securityGuard") is not True:
+        return False
+    installed = root / "opencode" / "geldmacher-security"
+    for path in (manifest, Path("index.mjs")):
+        current = installed / path
+        if not current.is_file() or current.read_bytes() != package[path][0]:
+            return True
+    return False
+
+
 def write_catalogs(root):
     names = [f"geldmacher-{source}" for source in SOURCES]
     write_json(root / ".cursor-plugin/marketplace.json", {
@@ -252,7 +264,11 @@ def synchronize(root, fetch=fetch_release):
                     }}
                     require(old == previous_record, "assets or tag of an already imported release differ")
                     if old == record:
-                        print(f"{source}: {tag} already current")
+                        if source == "security" and security_guard_needs_refresh(root, packages["opencode"]):
+                            publish_packages(root, source, {"opencode": packages["opencode"]})
+                            print(f"{source}: refreshed the OpenCode guard for {tag}")
+                        else:
+                            print(f"{source}: {tag} already current")
                         continue
             except (ValueError, KeyError, TypeError, BadZipFile, OSError,
                     json.JSONDecodeError, subprocess.SubprocessError) as error:

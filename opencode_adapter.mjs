@@ -2,11 +2,21 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { Plugin, Skill } from "@opencode/plugin";
 
+const root = new URL("./", import.meta.url);
+const manifest = JSON.parse(await readFile(new URL("package.json", root), "utf8"));
+
 export default Plugin.define({
-  id: JSON.parse(await readFile(new URL("./package.json", import.meta.url), "utf8")).name,
+  id: manifest.name,
 
   async setup(ctx) {
-    const root = new URL("./", import.meta.url);
+    if (manifest.name === "geldmacher-security" && manifest.securityGuard === true) {
+      const source = new URL("bundle/skills/security-guard-setup/references/security-guard.md", root);
+      const text = await readFile(source, "utf8");
+      await ctx.session.hook("context", (event) => {
+        event.system.push({ type: "text", text });
+      });
+    }
+
     const inventory = JSON.parse(await readFile(new URL("inventory.json", root), "utf8"));
     const skills = await Promise.all(inventory.map(async ({ name, description, autoinvoke }) => {
       const source = new URL(`bundle/skills/${name}/SKILL.md`, root);
