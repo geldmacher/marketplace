@@ -12,6 +12,12 @@
     "name": "efficiency"
   },
   {
+    "autoinvoke": false,
+    "command": true,
+    "description": "Install, update, inspect, or roll back Efficiency from its published GitHub releases when explicitly requested.",
+    "name": "efficiency-install-release"
+  },
+  {
     "autoinvoke": true,
     "command": true,
     "description": "Create, review, or refine project-specific RTK output filters for recurring commands while preserving errors, warnings, paths, exit status, and machine-consumed output.",

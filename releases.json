@@ -19,21 +19,21 @@
     }
   },
   "efficiency": {
-    "commit": "13749ce65de1b6bb7c8b5dc51fc1186ebe1b8471",
+    "commit": "90766ca423d8df8157632399d70d169abf806c83",
     "repository": "geldmacher/efficiency",
-    "tag": "v6.0.1",
+    "tag": "v6.1.0",
     "targets": {
       "codex": {
-        "archive": "geldmacher-efficiency-codex-v6.0.1.zip",
-        "sha256": "891752f2b8df579233804b15ab42f928faafc48987a196f3351961a0cd5dfb34"
+        "archive": "geldmacher-efficiency-codex-v6.1.0.zip",
+        "sha256": "47bc839ca89113887764872ce90e3a1738e33ecd6c3077eeebf903b209b85b43"
       },
       "grok-build": {
-        "archive": "geldmacher-efficiency-cursor-v6.0.1.zip",
-        "sha256": "a8fe8c88916f5dc24e374cc71993f8e7e5ee94bb73abfdb38bd5737b9948253f"
+        "archive": "geldmacher-efficiency-cursor-v6.1.0.zip",
+        "sha256": "fdfa6d185570457a11814545020107ea9c1d6b63df643563d08ec37452ba98a0"
       },
       "opencode": {
-        "archive": "geldmacher-efficiency-opencode-v6.0.1.zip",
-        "sha256": "67ad048d5341bf52d00dbb4a266ec8d0bd61abea871f218bdae9ee7ec833fc2f"
+        "archive": "geldmacher-efficiency-opencode-v6.1.0.zip",
+        "sha256": "83c44691d8b618a81b18480d88d881f6d7379da6a6c5487084cfb75775248ba4"
       }
     }
   },
@@ -57,21 +57,21 @@
     }
   },
   "workflow": {
-    "commit": "755421b18e7353ad2753ea3cc0ff40430aea86d2",
+    "commit": "5ebdee122790e4675ea7f11d2d693ab5de9f92c5",
     "repository": "geldmacher/workflow",
-    "tag": "v8.1.0",
+    "tag": "v8.2.0",
     "targets": {
       "codex": {
-        "archive": "geldmacher-workflow-codex-v8.1.0.zip",
-        "sha256": "fd192e497094bd203aec3894ba6bd3f486a321c5545b9f0c967ead1bcac6b983"
+        "archive": "geldmacher-workflow-codex-v8.2.0.zip",
+        "sha256": "bbefd23a1bf8f89e7b6d929e16723c8c74cb39f990adad7f35dd98d66c67fe5c"
       },
       "grok-build": {
-        "archive": "geldmacher-workflow-cursor-v8.1.0.zip",
-        "sha256": "c97566a3352c2d2069fc237a46e941778c37ea6b3ef1bce07bb8de5e8c707f25"
+        "archive": "geldmacher-workflow-cursor-v8.2.0.zip",
+        "sha256": "078d614e1cd6a076a495e71f735da63d123773d5fbb16c1aa030325ad378b2ca"
       },
       "opencode": {
-        "archive": "geldmacher-workflow-opencode-v8.1.0.zip",
-        "sha256": "86b308f8663b841242e01e3bedf99fe99785ec05c1cb7fdf30167f81294cc913"
+        "archive": "geldmacher-workflow-opencode-v8.2.0.zip",
+        "sha256": "af9e6c757d96c49838d7862f009c470680de5e38198f010d0012a88acbe0cd5d"
       }
     }
   }
