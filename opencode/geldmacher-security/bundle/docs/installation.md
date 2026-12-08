@@ -31,7 +31,7 @@ Each Security GitHub Release contains separate packages for Grok Build (`cursor`
 On macOS or Linux, replace the example version and host when necessary, then verify exactly the two downloaded files that are covered by `SHA256SUMS`:
 
 ```sh
-archive="geldmacher-security-cursor-v0.6.2.zip"
+archive="geldmacher-security-cursor-v0.7.0.zip"
 
 verify_release_file() {
   file="$1"
@@ -53,7 +53,7 @@ verify_release_file "provenance.json" || exit 1
 On Windows PowerShell, the equivalent check selects the exact two entries before comparing their hashes:
 
 ```powershell
-$archive = "geldmacher-security-cursor-v0.6.2.zip"
+$archive = "geldmacher-security-cursor-v0.7.0.zip"
 $files = @($archive, "provenance.json")
 $checksumLines = Get-Content -LiteralPath .\SHA256SUMS
 
@@ -176,38 +176,13 @@ To uninstall, run `npm run deploy:uninstall` from a development checkout, or rem
 
 After copying, verify that the manifest sits directly below the destination, that its `name` is `geldmacher-security`, and that its `version` matches the selected release. For OpenCode, also verify that the `skills` entry points at this package's `skills/` directory and that each packaged Security command is present under `~/.config/opencode/commands/`. The archive checksum proves downloaded bytes; it does not prove that Grok Build reloaded, the Codex Marketplace accepted the entry, a new Codex task loaded the package, or a new OpenCode session loaded the skills. Confirm those host-specific activation steps separately.
 
-## Optional persistent security guard
+## Security guard
 
-Grok Build already applies the short guard. Codex and OpenCode do not, until you approve a separate patch. Plugin installation leaves global instructions unchanged.
+Grok Build applies the short rule automatically. Codex and OpenCode load it from the active plugin package, without editing global instructions.
 
-### Codex
+- In Codex, the Guard uses a synchronous `SessionStart` hook. The hook needs Node.js on the host's PATH. Review and trust it in `/hooks` or **Settings → Hooks**, then start a fresh task. After updating, check for pending hook review and start a fresh task to load the new guard.
+- In OpenCode, the native Marketplace server plugin injects the guard before the model request. Check the active package with `opencode plugin list` and start a fresh session after installing or updating it. Installing only skills and commands from the ZIP does not run the server plugin.
 
-```text
-$geldmacher-security:security-guard-setup Check the current status and preview setup of the persistent security guard.
-```
+### Legacy global references
 
-The skill reads the active global `AGENTS.override.md` or `AGENTS.md`, verifies the stable plugin source reported by `codex plugin list --json`, and shows the exact proposed patch. To apply it, approve that patch and request configuration. Then start a new task.
-
-The managed block tells Codex to read an absolute Markdown link to the installed package's `AGENTS.md` before the first response in each task. It does not rely on `@path` expansion. The package's `AGENTS.md` alone is not automatically global.
-
-### OpenCode
-
-```text
-@security-guard-setup Check the current status and preview setup of the persistent security guard.
-```
-
-The skill previews a marked block in `~/.config/opencode/AGENTS.md`. It does not modify `opencode.json`, `opencode.jsonc`, or command files. To apply it, approve that patch and request configuration. Then start a new session.
-
-The link targets the installed package's `skills/security-guard-setup/references/security-guard.md`. This package does not install a root `AGENTS.md`.
-
-### How the reference works
-
-An update at the same stable installation path replaces the guard text without changing the global reference. Start a new task or session to use the updated text. Cache paths, `.build` output, temporary directories, and development checkouts are not supported reference targets.
-
-A missing global file is valid for first setup. An intact reference needs no change. Modified blocks, duplicate or unpaired markers, equivalent unmarked rules, missing plugin files, and conflicting sources are reported without overwriting them. A configured reference is not proof that a fresh task has loaded it or followed it.
-
-### Remove the guidance
-
-Ask the same skill to preview removal, then approve that diff. It removes only its recognized managed block and preserves other instructions. It can remove a broken reference even if the plugin source has disappeared.
-
-Disabling the plugin does not remove this global block. If you no longer want the guidance, remove it separately; deleting the plugin first can leave a broken link.
+A previous setup may still have a marked reference in a global `AGENTS.md` or Codex `AGENTS.override.md`. This reference is independent of plugin activation and can break if its target is removed. For status or to preview removal, use `$geldmacher-security:security-guard-setup` in Codex or `@security-guard-setup` in OpenCode. Apply the removal only when you have reviewed and approved the diff.

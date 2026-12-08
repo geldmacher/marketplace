@@ -6,6 +6,7 @@
     ".": "./index.mjs"
   },
   "name": "geldmacher-security",
+  "securityGuard": true,
   "type": "module",
-  "version": "0.6.2"
+  "version": "0.7.0"
 }

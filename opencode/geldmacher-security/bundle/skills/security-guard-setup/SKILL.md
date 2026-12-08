@@ -1,11 +1,15 @@
 ---
 name: security-guard-setup
-description: Check, preview, configure, or remove Security's persistent guard in OpenCode's global AGENTS.md. Use for lasting preferences, not a one-off review. Does not edit opencode.json.
+description: Check OpenCode Marketplace Guard setup or inspect and manage a legacy global reference.
 ---
 
 # Security Guard Setup
 
-Read [the canonical security guard](references/security-guard.md). Use this skill only for persistent OpenCode guidance. Grok Build loads the equivalent rule directly. Codex uses its own setup skill. A one-off security question does not need this setup. Status and preview requests are read-only.
+Read [the canonical security guard](references/security-guard.md). Status and preview requests are read-only.
+
+An enabled Marketplace Security package with `securityGuard: true` supplies the guard before the model request. Use `opencode plugin list` to check that the Marketplace package is active and report its version. That check identifies the package. Runtime activation needs a fresh session. With automatic activation, skip legacy installation or retargeting. Inspect or remove an existing legacy block only for that explicit request.
+
+## Legacy global reference
 
 This setup does not modify `opencode.json`, `opencode.jsonc`, or command files.
 

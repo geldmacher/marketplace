@@ -1,6 +1,6 @@
 {
   "name": "geldmacher-security",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "Reviews code for issues that can be abused in this system, and says when reachability is still unknown. For OpenCode 2.1.2.",
   "author": {
     "name": "Dennis Geldmacher",
@@ -25,5 +25,6 @@
     "opencode"
   ],
   "skills": "./skills/",
-  "opencodeCompatibility": "2.1.2"
+  "opencodeCompatibility": "2.1.2",
+  "securityGuard": true
 }

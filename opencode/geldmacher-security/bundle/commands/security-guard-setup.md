@@ -1,5 +1,5 @@
 ---
-description: "Check, preview, configure, or remove Security's persistent guard in OpenCode's global AGENTS.md. Use for lasting preferences, not a one-off review. Does not edit opencode.json."
+description: "Check OpenCode Marketplace Guard setup or inspect and manage a legacy global reference."
 ---
 
 <!-- geldmacher-security:opencode-command -->

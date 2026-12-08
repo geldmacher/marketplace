@@ -21,24 +21,13 @@ The audit method is the Cloudflare [security-audit skill](https://github.com/clo
 
 Install and update `geldmacher-security` from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). For manual installation, use the [verified release ZIP instructions](docs/installation.md#manual-installation).
 
-### 2. Choose whether to use the persistent guard
+### 2. Check the security guard
 
 - **Grok Build:** the short rule applies automatically. It stays silent unless the change touches a security-sensitive surface. Grok Build is the desktop app formerly named Cursor. Its plugin files still live under `~/.cursor/plugins/local`.
-- **Codex and OpenCode:** the same guard across projects is optional. Plugin installation does not edit global instructions. You can use the skills without this setup.
+- **Codex:** review and trust the Security Guard hook in `/hooks`, then start a fresh task.
+- **OpenCode:** the Marketplace package activates the guard. Start a fresh session after installing or updating it.
 
-To preview the Codex setup without changing configuration:
-
-```text
-$geldmacher-security:security-guard-setup Show the current status and preview setup of the persistent security guard. Do not change configuration.
-```
-
-OpenCode:
-
-```text
-@security-guard-setup Show the current status and preview setup of the persistent security guard. Do not change configuration.
-```
-
-The preview shows the proposed change. To configure it, approve the displayed patch and request that it be applied, then start a new task or session. See [setup and removal](docs/installation.md#optional-persistent-security-guard).
+See [guard activation and legacy reference removal](docs/installation.md#security-guard).
 
 ### 3. Try a quick review
 
@@ -66,7 +55,7 @@ $geldmacher-security:security Review my current changes for issues that can be a
 
 ## Recommended everyday use
 
-Give your agent the task you want completed. In Grok Build, or once the optional guard is configured, the short rule accompanies ordinary work and stays quiet when the change is not security-sensitive. Call a skill when you want a review.
+Give your agent the task you want completed. The active guard accompanies ordinary work and stays quiet when the change is not security-sensitive. Call a skill when you want a review.
 
 | Situation | Recommended use |
 | --- | --- |

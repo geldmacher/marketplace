@@ -28,4 +28,4 @@ Try a quick review:
 
 Files stay unchanged until you ask for a specific fix. See [usage examples](docs/usage.md).
 
-This package does not install a global instruction file by itself. `@security-guard-setup` can preview a patch for `~/.config/opencode/AGENTS.md`. It does not edit `opencode.json`. Grok Build's always-applied rule is not copied into this package.
+The Marketplace server plugin loads the guard from this bundle on each model request. Registering only the skills and commands from the ZIP does not run the server plugin. Use `@security-guard-setup` to inspect or preview removal of a legacy global reference.

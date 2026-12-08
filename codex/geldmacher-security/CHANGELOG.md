@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.7.0
+
+### Added
+
+- Load the packaged Security Guard in new Codex tasks after native hook approval and in OpenCode 2.1.2 through the Marketplace server plugin. Neither integration edits global instruction files.
+
+### Changed
+
+- Preserve Security Guard context when resuming Codex tasks without inserting a second copy. Start a new task after updating or removing the plugin to use its current state.
+
 ## 0.6.2
 
 ### Fixed

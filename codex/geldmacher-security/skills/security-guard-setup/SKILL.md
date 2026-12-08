@@ -1,11 +1,15 @@
 ---
 name: security-guard-setup
-description: Check, preview, configure, or remove Security's persistent guard in Codex's global AGENTS.md. Use for lasting preferences, not a one-off review.
+description: Check the Codex Security Guard hook or inspect and manage a legacy global reference.
 ---
 
 # Security Guard Setup
 
-Read [the canonical security guard](references/security-guard.md). Use this skill only for persistent Codex guidance. Grok Build loads the equivalent rule directly. A one-off security question does not need this setup. Status and preview requests are read-only.
+Read [the canonical security guard](references/security-guard.md). Status and preview requests are read-only.
+
+An enabled Security plugin that declares `./hooks/hooks.json` supplies the guard through its `SessionStart` hook. Inspect the active plugin with `codex plugin list --json` and direct the user to `/hooks` to check or grant native trust. A resumed or forked task keeps the guard context in its history. Start a fresh task after approval, update, or removal to use the current plugin state. Report package version and hook trust separately from observed model context. For this plugin, skip legacy installation or retargeting. Inspect or remove an existing legacy block only for that explicit request.
+
+## Legacy global reference
 
 Resolve the active Codex home from the current environment, defaulting to `~/.codex`. If a non-empty `AGENTS.override.md` exists there, it is the active global file. Otherwise use `AGENTS.md`. Read the complete active file before proposing a change and preserve all existing content. An absent global file is a valid first-installation state; create it only as part of an approved patch.
 

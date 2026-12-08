@@ -6,7 +6,7 @@ Security reviews a diff, the code around it, or a repository for issues that can
 
 ## Recommended everyday use
 
-Give your agent an ordinary task with a clear goal and scope. Grok Build (formerly Cursor) applies a short rule to that work and stays silent when the change is not security-sensitive. In Codex and OpenCode, the same guard across projects needs the [optional setup](#make-the-guard-persistent); the skills work without it.
+Give your agent an ordinary task with a clear goal and scope. Grok Build (formerly Cursor) applies a short rule to that work and stays silent when the change is not security-sensitive. In Codex and OpenCode, [activate the guard](#activate-the-guard) through the host's plugin controls.
 
 Call a skill when you want findings. The default intensity is **quick**. Ask for **review** or **audit** when you want that intensity. Security does not raise it on its own.
 
@@ -16,7 +16,7 @@ Call a skill when you want findings. The default intensity is **quick**. Ask for
 | Check the current diff | [Quick review](#quick-review) | `security` |
 | Follow the change into the affected modules | [Review](#review) | `security` |
 | Audit the repository or a named scope | [Audit](#audit) | `security-audit` |
-| Keep the short guard across Codex or OpenCode projects | [Persistent guard](#make-the-guard-persistent) | `security-guard-setup` |
+| Inspect or remove a legacy global reference | [Guard activation](#activate-the-guard) | `security-guard-setup` |
 
 ## Select a skill
 
@@ -102,35 +102,9 @@ A named scope is the same request with the paths added, for example `Audit src/a
 
 The audit validates the final `findings.json` before writing `security-summary.md`. It also validates the coverage ledger when it writes one. Only findings the adversarial pass does not disprove stay `confirmed`.
 
-## Make the guard persistent
+## Activate the guard
 
-Grok Build already applies the guard. Codex and OpenCode do not, until you approve a patch.
-
-**Codex, preview only:**
-
-```text
-$geldmacher-security:security-guard-setup Show the current status and preview setup of the persistent security guard. Do not change configuration.
-```
-
-**Codex, after you approve the shown diff:**
-
-```text
-$geldmacher-security:security-guard-setup Apply the security-guard patch I just approved, and nothing else.
-```
-
-**OpenCode, preview only:**
-
-```text
-@security-guard-setup Show the current status and preview setup of the persistent security guard. Do not change configuration.
-```
-
-**OpenCode, after you approve the shown diff:**
-
-```text
-@security-guard-setup Apply the security-guard patch I just approved, and nothing else.
-```
-
-The OpenCode setup edits only the marked block in `~/.config/opencode/AGENTS.md`. It does not change `opencode.json` or command files. Start a new Codex task or OpenCode session after a real change. Removing the block is the same skill with a removal request; preview that diff before applying it.
+Review and trust the Security Guard hook in Codex. In OpenCode, install Security as a Marketplace package. Start a fresh task or session after installation or update. See [activation and legacy reference removal](installation.md#security-guard).
 
 ## What a finding contains
 
