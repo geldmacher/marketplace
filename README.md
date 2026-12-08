@@ -11,6 +11,8 @@ Install Workflow, Design, Efficiency, and Security from a single source. The cat
 
 ## Grok Build
 
+Grok Build requires an active GitHub connection to import the Geldmacher Marketplace and use its plugins.
+
 In **Customize → Marketplace → Add Marketplace → Import from GitHub**, enter `https://github.com/geldmacher/marketplace`, select the user scope, and install the plugins you want. For a personal import with no **Refresh** control, import the same URL again. The existing source and installed selections stay in place. Where Grok Build offers **Refresh** or automatic refresh for the source, use that control. Start a fresh Cloud Agent to pick up updated versions.
 
 In a Cloud project, use the **+** menu next to the coordinator prompt to search for and select a skill explicitly. Send the prompt with that slash selection to load the skill and its supporting files in the cloud.
