@@ -16,5 +16,11 @@
     "command": true,
     "description": "Check OpenCode Marketplace Guard setup or inspect and manage a legacy global reference.",
     "name": "security-guard-setup"
+  },
+  {
+    "autoinvoke": false,
+    "command": true,
+    "description": "Install, update, inspect, or roll back Security from its published GitHub releases when explicitly requested.",
+    "name": "security-install-release"
   }
 ]
