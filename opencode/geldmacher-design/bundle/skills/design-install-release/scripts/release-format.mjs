@@ -178,9 +178,13 @@ export function validateProvenance(provenance) {
   if (provenance.source.clean !== true) throw new Error("provenance source must be clean");
   shaField(provenance.source.commit_sha, "provenance commit", [40, 64]);
   shaField(provenance.source.tree_sha, "provenance tree", [40, 64]);
-  exactKeys(provenance.release_gate, ["command", "result"], "provenance release gate");
-  if (provenance.release_gate.command !== "npm run release-check" || provenance.release_gate.result !== "passed") {
-    throw new Error("provenance release gate must record a passed npm run release-check");
+  const designGate = PLUGIN_NAME === "geldmacher-design";
+  const gate = provenance.release_gate;
+  exactKeys(gate, [designGate ? "commands" : "command", "result"], "provenance release gate");
+  const commands = designGate ? gate.commands : [gate.command];
+  const expectedCommands = designGate ? ["npm run release-check", "git diff --check"] : ["npm run release-check"];
+  if (JSON.stringify(commands) !== JSON.stringify(expectedCommands) || gate.result !== "passed") {
+    throw new Error("provenance release gate does not record the required passed checks");
   }
   shaField(provenance.release_notes_sha256, "release notes hash");
   shaField(provenance.receipt_sha256, "release receipt");
