@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.8.1
+
+### Upgrading from older installs
+
+The Marketplace is the default source for Grok Build, Codex, and OpenCode. Older local copies and release installs are not removed automatically.
+
+- Grok Build: Check Customize and keep only the Marketplace copy active. Remove `~/.cursor/plugins/local/geldmacher-security` when that older copy is still present. If only `.geldmacher-security.release` is left in `~/.cursor/plugins/local`, delete that folder before you use the release installer, because otherwise the installer stops with "interrupted state".
+- Codex: Run `codex plugin list`. If the same plugin also shows up as a personal entry, remove that entry. Optionally delete the old `~/.codex/plugins/geldmacher-security` folder.
+- OpenCode: Run `opencode plugin update 'github:geldmacher/marketplace#main::path:opencode/geldmacher-security'`, then `opencode plugin list`. In `opencode.json`, `skills` should not list any `~/.config/opencode/geldmacher-security/skills` path. Remove the old `~/.config/opencode/commands/install-new-release-from-repo.md`.
+- Start a fresh session and check the source and version.
+
 ## 0.8.0
 
 - Bind GitHub release installs to the previewed archive and require a Grok Build source check before applying. Preview rejects unsupported provenance without running the downloaded installer.

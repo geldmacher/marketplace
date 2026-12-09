@@ -4,6 +4,15 @@
 
 Install and update Security from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). Select `geldmacher-security` and follow the instructions for your host. See the catalog for current OpenCode availability.
 
+## Upgrading from older installs
+
+The Marketplace is the default source for Grok Build, Codex, and OpenCode. Older local copies and release installs are not removed automatically. On Windows, `%USERPROFILE%` replaces `~` in these paths.
+
+- Grok Build: Check Customize and keep only the Marketplace copy active. Remove `~/.cursor/plugins/local/geldmacher-security` when that older copy is still present. If only `.geldmacher-security.release` is left in `~/.cursor/plugins/local`, delete that folder before you use the release installer, because otherwise the installer stops with "interrupted state".
+- Codex: Run `codex plugin list`. If the same plugin also shows up as a personal entry, remove that entry. Optionally delete the old `~/.codex/plugins/geldmacher-security` folder.
+- OpenCode: Run `opencode plugin update 'github:geldmacher/marketplace#main::path:opencode/geldmacher-security'`, then `opencode plugin list`. In `opencode.json`, `skills` should not list any `~/.config/opencode/geldmacher-security/skills` path. Remove the old `~/.config/opencode/commands/install-new-release-from-repo.md`.
+- Start a fresh session and check the source and version.
+
 ## Before you start
 
 Use the package key `cursor` for Grok Build (formerly Cursor) desktop, `codex` for Codex, and `opencode` for OpenCode 2.1.2.
@@ -49,7 +58,7 @@ Each Security GitHub Release contains separate packages for Grok Build (`cursor`
 On macOS or Linux, replace the example version and host when necessary, then verify exactly the two downloaded files that are covered by `SHA256SUMS`:
 
 ```sh
-archive="geldmacher-security-cursor-v0.8.0.zip"
+archive="geldmacher-security-cursor-v0.8.1.zip"
 
 verify_release_file() {
   file="$1"
@@ -71,7 +80,7 @@ verify_release_file "provenance.json" || exit 1
 On Windows PowerShell, the equivalent check selects the exact two entries before comparing their hashes:
 
 ```powershell
-$archive = "geldmacher-security-cursor-v0.8.0.zip"
+$archive = "geldmacher-security-cursor-v0.8.1.zip"
 $files = @($archive, "provenance.json")
 $checksumLines = Get-Content -LiteralPath .\SHA256SUMS
 

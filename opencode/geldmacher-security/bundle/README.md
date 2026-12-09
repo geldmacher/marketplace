@@ -10,7 +10,7 @@ OpenCode configuration and commands are shared. Merge only this plugin's entries
 
 ## Install and update
 
-Use the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace) when it supports OpenCode, or follow the [verified release ZIP instructions](docs/installation.md#manual-installation).
+Use the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace) when it supports OpenCode, or follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Older local copies and release installs are not removed automatically. [Upgrading from older installs](docs/installation.md#upgrading-from-older-installs) explains how to keep the Marketplace copy and remove the older OpenCode paths.
 
 ## How skills are selected
 

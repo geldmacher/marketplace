@@ -19,40 +19,40 @@
     }
   },
   "efficiency": {
-    "commit": "90766ca423d8df8157632399d70d169abf806c83",
+    "commit": "fe5120450735cf0d0ad66d761b0ea8298643e6b3",
     "repository": "geldmacher/efficiency",
-    "tag": "v6.1.0",
+    "tag": "v6.1.1",
     "targets": {
       "codex": {
-        "archive": "geldmacher-efficiency-codex-v6.1.0.zip",
-        "sha256": "47bc839ca89113887764872ce90e3a1738e33ecd6c3077eeebf903b209b85b43"
+        "archive": "geldmacher-efficiency-codex-v6.1.1.zip",
+        "sha256": "4998b693d46a4b43764c25523c912fa4a17284c85b9f1f5acc1c35df0ebd410b"
       },
       "grok-build": {
-        "archive": "geldmacher-efficiency-cursor-v6.1.0.zip",
-        "sha256": "fdfa6d185570457a11814545020107ea9c1d6b63df643563d08ec37452ba98a0"
+        "archive": "geldmacher-efficiency-cursor-v6.1.1.zip",
+        "sha256": "d1fca29388b2ee62056c4447c61cce3768649d490140c6d1631e2d55bd65abe0"
       },
       "opencode": {
-        "archive": "geldmacher-efficiency-opencode-v6.1.0.zip",
-        "sha256": "83c44691d8b618a81b18480d88d881f6d7379da6a6c5487084cfb75775248ba4"
+        "archive": "geldmacher-efficiency-opencode-v6.1.1.zip",
+        "sha256": "de06a5a7415eae88a1bccfccfbbb4fbdffd6941f9d9aa6f640e998f11dc6ac8a"
       }
     }
   },
   "security": {
-    "commit": "4207a1e75f12bbeb826707f30094e6c5703b6eb4",
+    "commit": "2a3869b1f8f42d4a46697809b5884ac4422f985d",
     "repository": "geldmacher/security",
-    "tag": "v0.8.0",
+    "tag": "v0.8.1",
     "targets": {
       "codex": {
-        "archive": "geldmacher-security-codex-v0.8.0.zip",
-        "sha256": "d49b02f870ca755afacdbc54019546107c8633368fa85490bba3db47b9662937"
+        "archive": "geldmacher-security-codex-v0.8.1.zip",
+        "sha256": "8096c3a1f4c536390f9fcaa96e886d03d2ec64422260c7b542243220b0576e75"
       },
       "grok-build": {
-        "archive": "geldmacher-security-cursor-v0.8.0.zip",
-        "sha256": "b02945bf0a6e6f6ffa6554e28b5c002dff5150bd85ac87f67107cd9bc092660a"
+        "archive": "geldmacher-security-cursor-v0.8.1.zip",
+        "sha256": "88af4d1a731eb73d648ae5369778f278bd1475676b76a182c2084e29e3096702"
       },
       "opencode": {
-        "archive": "geldmacher-security-opencode-v0.8.0.zip",
-        "sha256": "0d2ac24c0546ec39493bff24a58526fe5ea5c827cad71e9b2b962a2042dc71c9"
+        "archive": "geldmacher-security-opencode-v0.8.1.zip",
+        "sha256": "9e15a07b1741b3fe32fea04b4e5fe72b23e1410070f19e20aa9e57c3f21f40db"
       }
     }
   },
