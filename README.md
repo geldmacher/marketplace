@@ -62,7 +62,36 @@ Security releases that declare Guard activation load it from the active Marketpl
 
 The source repositories provide verified release ZIPs and host instructions for manual installation and rollback.
 
-When switching to this catalog, verify that it offers the desired release, then disable or remove the corresponding old installation before enabling the new one. Check the source and version in a fresh session. Development deployments use the instructions in the source repositories.
+When switching to this catalog, verify that it offers the desired release, then disable or remove the corresponding old installation before enabling the new one. [Upgrading from older installs](#upgrading-from-older-installs) names the copies each host leaves behind. Check the source and version in a fresh session. Development deployments use the instructions in the source repositories.
+
+## Upgrading from older installs
+
+The Marketplace is the default source for Grok Build, Codex, and OpenCode. Older local copies and release installs are not removed automatically. After the cleanup for your host, start a fresh session and check the source and version.
+
+### Grok Build
+
+Check **Customize** and keep only the Marketplace copy active. Remove any copy under `~/.cursor/plugins/local/geldmacher-*`.
+
+If only `.geldmacher-efficiency.release` is left there, delete that folder before you use the Efficiency release installer. Workflow, Design, and Security keep the same kind of evidence folder under `~/.cursor/plugins/local/`: `.geldmacher-workflow.release`, `.geldmacher-design.release`, and `.geldmacher-security.release`. Delete a leftover evidence folder before using that plugin's release installer. Leaving it makes the installer stop with "Release evidence exists without its installation; inspect interrupted state before retrying".
+
+### Codex
+
+```sh
+codex plugin list
+```
+
+If the same plugin also shows up as a personal entry, remove that entry. Optionally delete the old `~/.codex/plugins/geldmacher-*` folders.
+
+### OpenCode
+
+Replace `<plugin-id>` with an ID from the table.
+
+```sh
+opencode plugin update 'github:geldmacher/marketplace#main::path:opencode/<plugin-id>'
+opencode plugin list
+```
+
+In `opencode.json`, `skills` should not list any `~/.config/opencode/geldmacher-*/skills` paths. Remove a leftover `~/.config/opencode/commands/install-new-release-from-repo.md`. That name is the older Efficiency and Security command. Leave the current command files in that directory: `install-release.md` (Workflow), `design-install-release.md`, `efficiency-install-release.md`, and `security-install-release.md`.
 
 ## Troubleshooting
 
