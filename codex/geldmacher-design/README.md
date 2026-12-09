@@ -27,7 +27,7 @@ Critique and review report findings; shape produces a plan. Implementation needs
 
 ## Install and update
 
-Use the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace) when it supports your host, or follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Design requires Node.js 22 or newer.
+Use the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace) when it supports your host, or follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Older local copies and release installs are not removed automatically. See [upgrading from older installs](docs/installation.md#upgrading-from-older-installs). Design requires Node.js 22 or newer.
 
 Review any trust request and start a fresh Codex task.
 
