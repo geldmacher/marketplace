@@ -22,7 +22,7 @@ INDEX = Path("releases.json")
 VERSION = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 MAX_ARCHIVE = 64 * 1024 * 1024
-MAX_CONTENT = 128 * 1024 * 1024
+MAX_CONTENT = 160 * 1024 * 1024
 MAX_FILES = 4000
 
 
