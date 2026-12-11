@@ -8,7 +8,10 @@ from unittest.mock import patch
 from zipfile import ZipFile, ZipInfo
 
 from opencode_packages import SECURITY_GUARD, SECURITY_MANIFEST, package as opencode_package
-from sync_marketplace import HOSTS, INDEX, SOURCES, InvalidRelease, archive_files, json_bytes, sha256, synchronize
+from sync_marketplace import (
+    HOSTS, INDEX, MAX_ARCHIVE, MAX_CONTENT, MAX_FILES, SOURCES, InvalidRelease, archive_files, json_bytes, sha256,
+    synchronize,
+)
 
 
 COMMIT = "a" * 40
@@ -32,6 +35,23 @@ def zip_bytes(plugin, host, release_version, extra=None, *, security_guard=False
         if extra is not None:
             archive.writestr(extra, "invalid file")
     return data.getvalue()
+
+
+def declare_uncompressed_size(archive, name, size):
+    """Rewrite one central-directory uncompressed size without storing that many bytes."""
+    raw = bytearray(archive)
+    signature = b"PK\x01\x02"
+    encoded = name.encode()
+    start = 0
+    while True:
+        index = raw.find(signature, start)
+        if index < 0:
+            raise AssertionError(f"missing central directory entry: {name}")
+        name_length = int.from_bytes(raw[index + 28:index + 30], "little")
+        if raw[index + 46:index + 46 + name_length] == encoded:
+            raw[index + 24:index + 28] = size.to_bytes(4, "little")
+            return bytes(raw)
+        start = index + 4
 
 
 def make_release(source, directory, tag="v1.0.0", *, security_guard=False):
@@ -183,6 +203,38 @@ Reference.
         self.assertEqual(synchronize(self.root, fetch), 1)
         self.assertFalse((self.root / INDEX).exists())
         self.assertFalse(any((self.root / "grok-build").iterdir()))
+
+    def test_content_limit_accepts_design_v0_32_and_rejects_one_byte_over(self):
+        self.assertEqual(MAX_ARCHIVE, 64 * 1024 * 1024)
+        self.assertEqual(MAX_CONTENT, 160 * 1024 * 1024)
+        self.assertEqual(MAX_FILES, 4000)
+        # Largest unpacked Design v0.32.0 archive (codex). The 128 MiB cap rejected it.
+        largest_design_v032 = 134670802
+        previous_cap = 128 * 1024 * 1024
+        self.assertGreater(largest_design_v032, previous_cap)
+        self.assertLessEqual(largest_design_v032, MAX_CONTENT)
+
+        plugin = "geldmacher-design"
+        release_version = "0.32.0"
+        manifest_name = f"{plugin}/.cursor-plugin/plugin.json"
+        payload_name = f"{plugin}/payload.bin"
+        manifest = json_bytes({"name": plugin, "version": release_version})
+
+        def build(payload):
+            data = io.BytesIO()
+            with ZipFile(data, "w") as archive:
+                archive.writestr(ZipInfo(manifest_name), manifest)
+                archive.writestr(payload_name, payload)
+            return data.getvalue()
+
+        accepted = build(b"\0" * (previous_cap + 1 - len(manifest)))
+        files = archive_files(accepted, plugin, "cursor", release_version, 2)
+        self.assertEqual(len(files[Path("payload.bin")][0]), previous_cap + 1 - len(manifest))
+
+        declared = MAX_CONTENT - len(manifest) + 1
+        oversized = declare_uncompressed_size(build(b"\0"), payload_name, declared)
+        with self.assertRaisesRegex(InvalidRelease, "expanded ZIP exceeds size limit"):
+            archive_files(oversized, plugin, "cursor", release_version, 2)
 
     def test_refuses_path_escape_and_symbolic_link(self):
         plugin = "geldmacher-security"
