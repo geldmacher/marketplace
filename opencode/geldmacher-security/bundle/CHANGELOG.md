@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.8.2
+
+- Require repository write access before publishing a GitHub release. Declared push, maintain, or admin permission is enough. App installation tokens report those flags as false, so the check confirms write access with a dry-run receive-pack that creates no branch. A token that cannot write stops before a tag or release is created.
+- Record the Path A marketplace catalog synchronization boundary in the release procedure and release documentation, and add a contract test verifying that `.github/workflows/notify-marketplace.yml` dispatches `sync-marketplace.yml` with `permission-actions: write` and never grants `contents: write` on `geldmacher/marketplace`.
+
 ## 0.8.1
 
 ### Upgrading from older installs

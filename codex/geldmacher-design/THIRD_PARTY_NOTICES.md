@@ -4,7 +4,7 @@
 
 - Project: Impeccable
 - Source: https://github.com/pbakaus/impeccable
-- Pinned release: `skill-v4.13.2`
+- Pinned release: `skill-v4.13.8`
 - License: Apache License 2.0
 - Packaged license: `licenses/impeccable-apache-2.0.txt`
 

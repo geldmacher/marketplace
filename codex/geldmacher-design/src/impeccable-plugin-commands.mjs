@@ -5,7 +5,13 @@ import { randomUUID } from 'node:crypto';
 import { readHookActivation, detectProjectConflicts } from './project-state.mjs';
 import { configNames, configPath, readConfig, writeConfig, applyHookActivation } from './hook-config.mjs';
 
-const subagentDirective = "SUBAGENT_AUTHORIZATION: If your harness gates subagent or agent-tool use on an explicit user request, the user's invocation of this skill is that request for the skill's shipped subagents; spawn them where a reference file directs, without re-asking. Substitute an in-thread pass only when the tool surface has no subagent capability at all, and disclose the substitution in one line.";
+const subagentDirectives = new Set([
+  "SUBAGENT_AUTHORIZATION: If your harness gates subagent or agent-tool use on an explicit user request, the user's invocation of this skill is that request for the skill's shipped subagents; spawn them where a reference file directs, without re-asking. Substitute an in-thread pass only when the tool surface has no subagent capability at all, and disclose the substitution in one line.",
+  "SUBAGENT_AUTHORIZATION: Invoking this skill authorizes spawning its shipped subagents where reference files direct without re-asking. Substitute an in-thread pass only when no subagent tool exists, and disclose that substitution in one line.",
+]);
+function isSubagentDirective(section) {
+  return subagentDirectives.has(section.trim());
+}
 const inlineDirective = 'DEGRADED_ROLE_DIRECTIVE: Agent Plugins v1 provides no native hooks or subagents. Load the matching reference/degraded role contract and perform it inline; disclose this limitation.';
 const blocked = new Set(['skills', 'help', 'install', 'link', 'update', 'check', 'pin', 'unpin']);
 const accountCommands = new Set(['login', 'logout', 'whoami', 'health', 'health-design-refresh', 'critiques', 'critiques-refresh', 'setup', 'setup-report', 'pro-refresh', 'world', 'walkthrough', 'loop', 'taste', 'taste-refresh', 'status', 'switches', 'switches-refresh', 'uploads', 'mcp', 'critique-frames']);
@@ -92,10 +98,12 @@ export function interceptPluginCommand({ command, args, host, cwd, run }) {
 }
 
 function resolvedProject(report) {
-  if (typeof report.projectRoot !== 'string' || !path.isAbsolute(report.projectRoot)
-      || typeof report.repoRoot !== 'string' || !path.isAbsolute(report.repoRoot)) throw new Error('Unknown engine project resolution.');
+  if (typeof report.projectRoot !== 'string' || !path.isAbsolute(report.projectRoot)) throw new Error('Unknown engine project resolution.');
+  // Engine 0.1.42 omits repoRoot when it is the same directory as projectRoot.
+  const repoRoot = report.repoRoot == null ? report.projectRoot : report.repoRoot;
+  if (typeof repoRoot !== 'string' || !path.isAbsolute(repoRoot)) throw new Error('Unknown engine project resolution.');
   const root = fs.realpathSync(report.projectRoot);
-  const repo = fs.realpathSync(report.repoRoot);
+  const repo = fs.realpathSync(repoRoot);
   const relative = path.relative(repo, root);
   if (!fs.statSync(root).isDirectory() || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) throw new Error('Engine project resolution escapes its repository.');
   return root;
@@ -103,28 +111,39 @@ function resolvedProject(report) {
 
 const selectionInstructions = 'Show each app with its productStatus/productPath and designStatus/designPath so the user can see child overrides, inherited root files, fallback files, or missing files before choosing. Ask the user which app Impeccable should use, then rerun Impeccable helper commands from that child app cwd using this same scripts directory. Use `--target <path>` only as a fallback when changing cwd is not possible, or when the user explicitly named a file/path.';
 const migrationInstruction = 'By severity: `auto` is a migration the next write to that file performs anyway, so apply it then and do not raise it with the user.';
+const compactMigrationInstruction = 'Apply `auto` migrations on the next write without mentioning them; `mention` and `route` surface only through the fixed sentence above (doctor owns their details and fixes).';
 const migrationPolicy = 'By severity: `auto` describes a proposed mechanical migration. Report its scope and obtain explicit user authorization before changing project context; never migrate it automatically.';
+const compactMigrationPolicy = 'By severity: `auto` describes a proposed mechanical migration. Report its scope and obtain explicit user authorization before changing project context; never migrate it automatically. `mention` and `route` stay visible; doctor owns their details.';
+const hookConflictFix = 'Report the project-local hook manifest conflict. Preserve the manifest; review and explicitly authorize any separate repair. Plugin hook administration changes only .impeccable/ configuration.';
+const preEditGateFix = 'Design registers a pre-write adapter (host key cursor, event preToolUse). Do not move that entry to postToolUse, and do not run doctor --fix or update to migrate it.';
 
-function projectFindings(findings, host) {
+export function projectFindings(findings, host, { compact = false } = {}) {
   return findings.flatMap((finding) => {
     // The pinned engine reports every project without a host manifest. Design
     // registers its own adapters and does not install that manifest.
     if (finding?.id === 'hook-not-installed') return [];
-    const projected = projectMaintenanceFinding(finding);
-    return [host === 'agent-plugin' ? { ...projected, fix: portableInstruction(projected.fix) } : projected];
+    const projected = projectMaintenanceFinding(finding, { compact });
+    if (host === 'agent-plugin' && typeof projected.fix === 'string') return [{ ...projected, fix: portableInstruction(projected.fix) }];
+    return [projected];
   });
 }
 
-function projectMaintenanceFinding(finding) {
-  if (!finding || typeof finding.id !== 'string' || typeof finding.fix !== 'string') throw new Error('Unknown engine maintenance finding format.');
-  if (finding.id === 'hook-script-missing' || finding.id === 'hook-enabled-conflict') {
-    return { ...finding, fix: 'Report the project-local hook manifest conflict. Preserve the manifest; review and explicitly authorize any separate repair. Plugin hook administration changes only .impeccable/ configuration.' };
+function projectMaintenanceFinding(finding, { compact = false } = {}) {
+  if (!finding || typeof finding.id !== 'string') throw new Error('Unknown engine maintenance finding format.');
+  if (finding.path != null && typeof finding.path !== 'string') throw new Error('Unknown engine maintenance finding format.');
+  const hasFix = typeof finding.fix === 'string';
+  // Doctor reports keep a fix sentence. Compact staleness entries may be only
+  // an id and a path, but that shorter shape never skips a guarded finding.
+  if (!compact && !hasFix && finding.severity !== 'auto' && !['hook-script-missing', 'hook-enabled-conflict', 'cursor-hook-pre-edit-gate'].includes(finding.id)) {
+    throw new Error('Unknown engine maintenance finding format.');
   }
+  if (finding.id === 'hook-script-missing' || finding.id === 'hook-enabled-conflict') return { ...finding, fix: hookConflictFix };
+  if (finding.id === 'cursor-hook-pre-edit-gate') return { ...finding, severity: 'mention', fix: preEditGateFix };
   if (finding.severity === 'auto') {
-    if (!['legacy-live-state', 'design-sidecar-legacy-path'].includes(finding.id) || !finding.fix.endsWith('No user decision is needed.')) throw new Error('Unknown engine migration proposal format.');
+    if (!['legacy-live-state', 'design-sidecar-legacy-path'].includes(finding.id) || !hasFix || !finding.fix.endsWith('No user decision is needed.')) throw new Error('Unknown engine migration proposal format.');
     return { ...finding, fix: finding.fix.replace('No user decision is needed.', 'This is a proposal only. Preview the exact file changes and obtain explicit user authorization before applying them.') };
   }
-  return finding;
+  return { ...finding };
 }
 
 function portableInstruction(text) {
@@ -215,11 +234,40 @@ function contextSectionEnd(stdout, start, limit) {
   return next < 0 || next > limit ? limit : next;
 }
 
+function contextSections(stdout) {
+  return stdout.split('\n\n---\n\n');
+}
+
+function resolvedContextPayload(section) {
+  if (section.startsWith('RESOLVED_CONTEXT:\n')) return section.slice('RESOLVED_CONTEXT:\n'.length).trim();
+  if (section.startsWith('RESOLVED_CONTEXT: ')) return section.slice('RESOLVED_CONTEXT: '.length).trim();
+  return null;
+}
+
+function findResolvedRecords(stdout) {
+  const boundary = '\n\n---\n\n';
+  const parts = contextSections(stdout);
+  const records = [];
+  let cursor = 0;
+  for (let index = 0; index < parts.length; index += 1) {
+    const part = parts[index];
+    const payload = resolvedContextPayload(part);
+    if (payload) {
+      try {
+        const report = JSON.parse(payload);
+        records.push({ index: index === 0 ? 0 : cursor - boundary.length, report });
+      } catch { /* an embedded example is not the engine record */ }
+    }
+    cursor += part.length + (index < parts.length - 1 ? boundary.length : 0);
+  }
+  return records;
+}
+
 function protectProjectContext(stdout, cwd) {
-  const records = [...stdout.matchAll(/(?:^|\n\n---\n\n)RESOLVED_CONTEXT:\n(\{[\s\S]*?\n\})(?=\n\n---\n\n|$)/g)];
+  const records = findResolvedRecords(stdout);
   if (!records.length) throw new Error('Unknown engine context resolution format.');
   const record = records.at(-1);
-  const report = JSON.parse(record[1]);
+  const report = record.report;
   resolvedProject(report);
   const spans = [];
   let cursor = 0;
@@ -257,6 +305,49 @@ function protectProjectContext(stdout, cwd) {
   return { stdout, tokens: new Set(spans.map(span => span.token)), restore: text => spans.reduce((value, span) => value.replace(span.token, () => span.block), text) };
 }
 
+function jsonArrayEnd(text) {
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if (inString) {
+      if (escape) escape = false;
+      else if (character === '\\') escape = true;
+      else if (character === '"') inString = false;
+      continue;
+    }
+    if (character === '"') inString = true;
+    else if (character === '[') depth += 1;
+    else if (character === ']') {
+      depth -= 1;
+      if (depth === 0) return index;
+    }
+  }
+  return -1;
+}
+
+function projectStaleSection(section, host) {
+  const multiline = section.startsWith('CONTEXT_STALE:\n');
+  const payload = multiline ? section.slice('CONTEXT_STALE:\n'.length) : section.startsWith('CONTEXT_STALE: ') ? section.slice('CONTEXT_STALE: '.length) : null;
+  if (payload == null || !payload.trimStart().startsWith('[')) throw new Error('Unknown engine staleness payload format.');
+  const end = jsonArrayEnd(payload.trimStart());
+  if (end < 0) throw new Error('Unknown engine staleness payload format.');
+  const leading = payload.length - payload.trimStart().length;
+  const findings = JSON.parse(payload.slice(leading, leading + end + 1));
+  if (!Array.isArray(findings)) throw new Error('Unknown engine staleness findings format.');
+  const prose = payload.slice(leading + end + 1);
+  if (multiline && !prose.includes(migrationInstruction)) throw new Error('Unknown engine migration instruction format.');
+  if (!multiline && !prose.includes(compactMigrationInstruction)) throw new Error('Unknown engine migration instruction format.');
+  const projected = projectFindings(findings, host, { compact: true });
+  if (!projected.length) return '';
+  const policy = prose
+    .replace(migrationInstruction, migrationPolicy)
+    .replace(compactMigrationInstruction, compactMigrationPolicy)
+    .replace('They are already throttled, so say them plainly rather than hedging about whether they matter.', 'Report them once per task; the plugin isolates the notice cache for each invocation.');
+  return `CONTEXT_STALE:\n${JSON.stringify(projected, null, 2)}${policy}`;
+}
+
 const accountHelpLine = /^  (?:login|logout|whoami|health|world|walkthrough|status|switches|mcp|taste|uploads)\b.*$/;
 export function projectEngineOutput({ command, stdout, host, cwd }) {
   // Windows engine/console captures may use CRLF; projection anchors are LF-authored.
@@ -279,24 +370,17 @@ export function projectEngineOutput({ command, stdout, host, cwd }) {
       return stdout;
     }
     const protectedContext = protectProjectContext(stdout, cwd);
-    const sections = protectedContext.stdout.split('\n\n---\n\n');
-    const resolved = sections.filter(section => section.startsWith('RESOLVED_CONTEXT:\n'));
+    const sections = contextSections(protectedContext.stdout);
+    const resolved = sections.filter(section => resolvedContextPayload(section) !== null);
     if (resolved.length !== 1) throw new Error('Unknown engine context resolution format.');
-    const root = resolvedProject(JSON.parse(resolved[0].slice('RESOLVED_CONTEXT:\n'.length)));
-    if (!sections.some(section => section.trim() === subagentDirective)) throw new Error('Unknown engine context authorization format.');
+    const root = resolvedProject(JSON.parse(resolvedContextPayload(resolved[0])));
+    if (!sections.some(section => isSubagentDirective(section))) throw new Error('Unknown engine context authorization format.');
     const activation = readHookActivation(root);
     stdout = sections.map(section => {
-      if (section.trim() === subagentDirective && host === 'agent-plugin') return inlineDirective;
-      if (section.startsWith('CONTEXT_STALE:\n')) {
-        if (!section.includes(migrationInstruction)) throw new Error('Unknown engine migration instruction format.');
-        const end = section.indexOf('\n]');
-        if (end < 0) throw new Error('Unknown engine staleness payload format.');
-        const findings = JSON.parse(section.slice('CONTEXT_STALE:\n'.length, end + 2));
-        if (!Array.isArray(findings)) throw new Error('Unknown engine staleness findings format.');
-        const projected = projectFindings(findings, host);
-        if (!projected.length) return '';
-        section = `CONTEXT_STALE:\n${JSON.stringify(projected, null, 2)}${section.slice(end + 2)}`;
-        section = section.replace(migrationInstruction, migrationPolicy).replace('They are already throttled, so say them plainly rather than hedging about whether they matter.', 'Report them once per task; the plugin isolates the notice cache for each invocation.');
+      if (isSubagentDirective(section) && host === 'agent-plugin') return inlineDirective;
+      if (section.startsWith('CONTEXT_STALE:')) {
+        section = projectStaleSection(section, host);
+        if (!section) return '';
       }
       if (activation.enabled && (host === 'cursor' || host === 'codex') && !detectProjectConflicts(root, { host }).length
           && section.startsWith('MANUAL_DETECTOR_REQUIRED: No automatic Impeccable design hook is active this session. ')) {
@@ -315,7 +399,7 @@ export function projectEngineOutput({ command, stdout, host, cwd }) {
     const root = resolvedProject(report);
     report.pluginHook = { host, ...readHookActivation(root), evidence: 'configuration-only' };
     if (host === 'agent-plugin' || host === 'opencode') report.pluginHook = { host, state: 'unavailable', enabled: false };
-    report.findings = projectFindings(report.findings, host);
+    report.findings = projectFindings(report.findings, host, { compact: false });
     report.findings.push(...detectProjectConflicts(root, { host }));
     report.migrationPolicy = 'Report proposed migrations; obtain explicit user authorization before editing project context. Plugin doctor never applies migrations.';
     stdout = `${JSON.stringify(report, null, 2)}\n`;

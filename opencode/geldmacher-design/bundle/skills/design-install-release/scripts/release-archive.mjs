@@ -2,7 +2,8 @@ import { inflateRawSync } from "node:zlib";
 import { PLUGIN_NAME, contentSummary } from "./release-format.mjs";
 
 const maxArchive = 64 * 1024 * 1024;
-const maxExpanded = 128 * 1024 * 1024;
+// Engine 0.1.42's five binaries expand to about 126 MiB before the rest of the package.
+const maxExpanded = 160 * 1024 * 1024;
 
 // Read only the ordinary, single-disk ZIP format emitted by the release publisher.
 // No archive-controlled path is passed to an external extractor.
