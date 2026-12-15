@@ -14,11 +14,11 @@ function isSubagentDirective(section) {
 }
 const inlineDirective = 'DEGRADED_ROLE_DIRECTIVE: Agent Plugins v1 provides no native hooks or subagents. Load the matching reference/degraded role contract and perform it inline; disclose this limitation.';
 const blocked = new Set(['skills', 'help', 'install', 'link', 'update', 'check', 'pin', 'unpin']);
-const accountCommands = new Set(['login', 'logout', 'whoami', 'health', 'health-design-refresh', 'critiques', 'critiques-refresh', 'setup', 'setup-report', 'pro-refresh', 'world', 'walkthrough', 'loop', 'taste', 'taste-refresh', 'status', 'switches', 'switches-refresh', 'uploads', 'mcp', 'critique-frames']);
+const accountCommands = new Set(['login', 'logout', 'whoami', 'health', 'health-design-refresh', 'design-refresh', 'design-file-refresh', 'critiques', 'critiques-refresh', 'setup', 'setup-report', 'pro', 'pro-refresh', 'sign-in-offer-refresh', 'world', 'walkthrough', 'loop', 'taste', 'taste-refresh', 'status', 'switches', 'switches-refresh', 'uploads', 'mcp', 'critique-frames']);
 export const ACCOUNT_COMMAND_REFUSAL = 'Design does not sign in to an Impeccable account, download a catalog world, read or refresh account taste, record a taste note, upload DESIGN.md, critique reports, critique screenshots, scan counts, setup status, or screen recordings, turn an upload kind on, connect coding agents to Loop, sync account switches into rule files, or start the account MCP server. This command is unavailable.';
 export const LOCAL_ONLY_SAVE_NOTE = 'Not saved to Impeccable: Design keeps this report on this machine.';
 const uploadKind = 'scan|health|design|critiques|screenshots|prototypes|setup';
-const uploadEnablement = new RegExp(`^(?:Not saved to Impeccable: (?:IMPECCABLE_NO_TELEMETRY|DO_NOT_TRACK) is set\\. Unset (?:IMPECCABLE_NO_TELEMETRY|DO_NOT_TRACK) to enable saving\\.|Not saved to Impeccable: "telemetry": false in .+\\. Set telemetry to true in that file to enable saving\\.|Not sent to Impeccable: (?:${uploadKind}) is off\\. To choose what's sent: impeccable uploads|Nothing is sent until you turn it on in your own terminal: impeccable uploads on (?:${uploadKind})|Nothing is sent to Impeccable from this machine until you choose what: impeccable uploads|Sent to Impeccable from this machine: .+\\. To change: impeccable uploads)$`);
+const uploadEnablement = new RegExp(`^(?:Not saved to Impeccable: (?:IMPECCABLE_NO_TELEMETRY|DO_NOT_TRACK) is set\\. Unset (?:IMPECCABLE_NO_TELEMETRY|DO_NOT_TRACK) to enable saving\\.|Not saved to Impeccable: "telemetry": false in .+\\. Set telemetry to true in that file to enable saving\\.|Not sent to Impeccable: (?:${uploadKind}) is off\\. To choose what's sent: impeccable uploads|Not sent to Impeccable: .+ is off\\. Turn it on in (?:Settings \\(.+\\)|your Impeccable account Settings)\\.|Nothing is sent until you turn it on in your own terminal: impeccable uploads on (?:${uploadKind})|Nothing is sent to Impeccable from this machine until you choose what: impeccable uploads|Sent to Impeccable from this machine: .+\\. To change: impeccable uploads)$`);
 
 export function suppressUploadEnablement(text) {
   const normalized = String(text).replace(/\r\n/g, '\n');
@@ -374,9 +374,14 @@ export function projectEngineOutput({ command, stdout, host, cwd }) {
     const resolved = sections.filter(section => resolvedContextPayload(section) !== null);
     if (resolved.length !== 1) throw new Error('Unknown engine context resolution format.');
     const root = resolvedProject(JSON.parse(resolvedContextPayload(resolved[0])));
-    if (!sections.some(section => isSubagentDirective(section))) throw new Error('Unknown engine context authorization format.');
+    // Engine 0.1.51 removed SUBAGENT_AUTHORIZATION from context; reject any
+    // unrecognized directive form and still emit DEGRADED_ROLE_DIRECTIVE on portable hosts.
+    if (sections.some(section => !protectedContext.tokens.has(section) && section.trimStart().startsWith('SUBAGENT_AUTHORIZATION:') && !isSubagentDirective(section))) {
+      throw new Error('Unknown engine context authorization format.');
+    }
+    const hadSubagentDirective = sections.some(section => isSubagentDirective(section));
     const activation = readHookActivation(root);
-    stdout = sections.map(section => {
+    const projectedSections = sections.map(section => {
       if (isSubagentDirective(section) && host === 'agent-plugin') return inlineDirective;
       if (section.startsWith('CONTEXT_STALE:')) {
         section = projectStaleSection(section, host);
@@ -388,7 +393,9 @@ export function projectEngineOutput({ command, stdout, host, cwd }) {
       }
       if (host === 'agent-plugin' && !protectedContext.tokens.has(section) && !section.startsWith('RESOLVED_CONTEXT:') && !section.startsWith('CONTEXT_STALE:')) return portableInstruction(section);
       return section;
-    }).filter((section) => section !== '').join('\n\n---\n\n');
+    }).filter((section) => section !== '');
+    if (host === 'agent-plugin' && !hadSubagentDirective) projectedSections.push(inlineDirective);
+    stdout = projectedSections.join('\n\n---\n\n');
     stdout = protectedContext.restore(stdout);
     stdout += `\nPLUGIN_HOOK_STATE: ${host}: ${host === 'agent-plugin' || host === 'opencode' ? 'unavailable' : activation.state}. This describes plugin configuration, not fresh host activation evidence.\n`;
     return stdout;

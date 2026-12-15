@@ -1,20 +1,20 @@
 {
   "design": {
-    "commit": "899ff286813d48f7ee05e45f44ae1c0df6ee2224",
+    "commit": "cc40627f57f779579f4e16790dc810b57c81c10b",
     "repository": "geldmacher/design",
-    "tag": "v0.33.0",
+    "tag": "v0.34.0",
     "targets": {
       "codex": {
-        "archive": "geldmacher-design-codex-v0.33.0.zip",
-        "sha256": "017124d41b0a4e7b38136663a5c6b240095e4bfd84e15ba7382b4986a9695002"
+        "archive": "geldmacher-design-codex-v0.34.0.zip",
+        "sha256": "ffc026b13e62c717287cad1195064352b0e1c2a895b3e344e81614bd5ba2d390"
       },
       "grok-build": {
-        "archive": "geldmacher-design-cursor-v0.33.0.zip",
-        "sha256": "5a2e8832472bb1b6928e0d2642355f21c61ec013e490a6fb5d579e15e71d8d7b"
+        "archive": "geldmacher-design-cursor-v0.34.0.zip",
+        "sha256": "e074108d6f36faea7618672c3d9b438b08cf3594804b73b2da3cff1fc9c33eb0"
       },
       "opencode": {
-        "archive": "geldmacher-design-opencode-v0.33.0.zip",
-        "sha256": "9e6a04c03a716ba9e9a4dcc62984715d2a62f160bc1ffbfd5b4315f111632dc1"
+        "archive": "geldmacher-design-opencode-v0.34.0.zip",
+        "sha256": "f1307aa258f1ff37fe0c44b776d121d5cedee6352ad4a88b9c6cc6dc36aad841"
       }
     }
   },

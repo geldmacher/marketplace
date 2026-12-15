@@ -19,6 +19,10 @@ export function impeccableRuntimeEnvironment(host, pluginRoot, env = process.env
     IMPECCABLE_HOST: resolvedHost,
     GELDMACHER_DESIGN_PLUGIN_ROOT: pluginRoot,
     IMPECCABLE_NO_UPDATE_CHECK: '1',
+    // Even a read-only diagnosis can consolidate standalone macOS engines
+    // or probe and cache other installations found on PATH.
+    IMPECCABLE_NO_ENGINE_CONSOLIDATION: '1',
+    IMPECCABLE_NO_PATH_PROBE: '1',
     // Health counts, DESIGN.md, critique and audit bodies, setup status, the
     // folder name sent for a repository with no remote, critique screenshots,
     // and the foundations states attached to a scan upload after sign-in unless
@@ -36,6 +40,11 @@ export function impeccableRuntimeEnvironment(host, pluginRoot, env = process.env
     // from a cached answer, and a signed-in home can refresh that answer.
     // Design keeps the offer closed. Any value other than 0 or empty closes it.
     IMPECCABLE_NO_SIGN_IN_OFFER: '1',
+    // Engine 0.1.51 refuses silent open-rule fallback for signed-in Pro users
+    // whose Pro build is not installed yet, and would otherwise dispatch to
+    // downloaded Pro binaries outside this package. Design runs only its
+    // verified in-package open engine.
+    IMPECCABLE_PRO: 'off',
     IMPECCABLE_PROVIDER_ID: resolvedHost,
     IMPECCABLE_SKILL_DIR: path.join(pluginRoot, 'skills/impeccable'),
     IMPECCABLE_SELF: selfCommand,
