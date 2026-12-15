@@ -15,6 +15,8 @@ Current versions are the `tag` values in [`releases.json`](releases.json) for `w
 
 Releases are promoted automatically from the source repositories and verified by SHA-256 (see [docs/maintaining.md](docs/maintaining.md)).
 
+Each verified stable plugin update gets a [Marketplace release](https://github.com/geldmacher/marketplace/releases) with the matching `releases.json`. On macOS, you can [enable automatic local updates](docs/maintaining.md#automatic-updates-on-macos) for existing Marketplace installations.
+
 ## Grok Build
 
 Grok Build requires an active GitHub connection to import the Geldmacher Marketplace and use its plugins.
