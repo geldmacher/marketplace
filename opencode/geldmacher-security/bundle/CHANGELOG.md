@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.9.0
+
+- Shorten the shared Security Guard and cap its text at 1,800 UTF-8 bytes. The new shell, environment file and credential checks run only on synthetic test cases.
+- Add `--prepare` and `--final` to check review and audit summaries against their validated inputs and a fresh run ID. Audits require complete metadata and evidence of reviewed paths in the coverage ledger. The single-file validator remains available.
+
 ## 0.8.2
 
 - Require repository write access before publishing a GitHub release. Declared push, maintain, or admin permission is enough. App installation tokens report those flags as false, so the check confirms write access with a dry-run receive-pack that creates no branch. A token that cannot write stops before a tag or release is created.

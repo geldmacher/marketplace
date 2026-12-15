@@ -38,21 +38,21 @@
     }
   },
   "security": {
-    "commit": "4fd4f07dd2afee89c7d49033b83d764c639aacda",
+    "commit": "018128b0e255e019991c5f0f3311db9d20f2e2cb",
     "repository": "geldmacher/security",
-    "tag": "v0.8.2",
+    "tag": "v0.9.0",
     "targets": {
       "codex": {
-        "archive": "geldmacher-security-codex-v0.8.2.zip",
-        "sha256": "ee03ed3aa8b89720112ab9b4c611d6284bfb65e65ae5d3e11d6ad455a277e2b9"
+        "archive": "geldmacher-security-codex-v0.9.0.zip",
+        "sha256": "21b5cac8d6d620137661e69ee0ee19980329403c86b2bbb0705116fdc629035d"
       },
       "grok-build": {
-        "archive": "geldmacher-security-cursor-v0.8.2.zip",
-        "sha256": "15ebf0362b4ef76474b8afe58f451397fef11f3cf9a8f318486dd080ba270196"
+        "archive": "geldmacher-security-cursor-v0.9.0.zip",
+        "sha256": "857a660084eba7d0af6018cac7b24041b56d9fa594679ce02ec56b6396d30dce"
       },
       "opencode": {
-        "archive": "geldmacher-security-opencode-v0.8.2.zip",
-        "sha256": "67ebd1bd0aa3c6ee148b031a4b8a7592c4fafa79272afc606858713c2738f745"
+        "archive": "geldmacher-security-opencode-v0.9.0.zip",
+        "sha256": "cb8e82bb9cb05d52c261542b3728e04d49ae6135a6193d56e3d957e7950565fc"
       }
     }
   },
