@@ -8,6 +8,31 @@ User installation is in the [README](../README.md). This page covers [release sy
 
 A completed sync writes [`releases.json`](../releases.json), [`.cursor-plugin/marketplace.json`](../.cursor-plugin/marketplace.json), and [`.agents/plugins/marketplace.json`](../.agents/plugins/marketplace.json), and publishes promoted packages under `grok-build/`, `codex/`, and `opencode/`. The README is maintained by hand.
 
+### Marketplace releases
+
+All four stable release notifications start the same serialized workflow. It also checks for missed notifications every three hours and runs when the publisher or workflow changes on `main`. Pull requests run validation only. The sync job alone has repository contents write access.
+
+The publisher checks stable versions newer than each catalog entry in ascending version order. Each verified version gets its own catalog commit and GitHub release. Invalid imports leave the previous package in place and fail the run. Other verified updates can still advance. Drafts, prereleases and older versions are excluded.
+
+The tag uses the UTC date and first twelve characters of the catalog commit, for example `v2026.12.15.d941cef15b14`. Changes to unrelated files do not create releases. The publisher checks the uploaded `releases.json` digest on the draft, publishes it and verifies the remote tag and downloaded bytes. After a failed upload the next run first verifies the existing snapshot against the source archives. It can finish a matching draft or create a missing release without a new catalog commit. A conflicting tag, target or asset stops publication. Inspect that state before retrying and never overwrite published files.
+
+### Automatic updates on macOS
+
+This optional per-user agent is for machines with Codex, Grok Build and OpenCode already configured against this marketplace. It needs Python 3, GitHub CLI access and the signed-in `codex`, `cursor-agent` and `opencode` CLIs. Run once from a reviewed checkout.
+
+```sh
+python3 local_updates.py install
+```
+
+The LaunchAgent runs at login and every 15 minutes while signed in. It verifies the latest stable release against the tag and checks the package trees on `main` before using the native clients. It refreshes the configured Codex source and personal Grok Build index and targets existing OpenCode packages by their exact source. It leaves disabled plugins, hook trust and unrelated sources alone. A host failure is retried independently. Grok Build may need to be open to refresh its desktop cache. Start a new session to pick up updated skills.
+
+```sh
+cat "$HOME/Library/Application Support/Geldmacher/Marketplace/status.json"
+launchctl print "gui/$(id -u)/de.geldmacher.marketplace-update"
+```
+
+To stop scheduled updates, run `launchctl bootout "gui/$(id -u)/de.geldmacher.marketplace-update"` and move `~/Library/LaunchAgents/de.geldmacher.marketplace-update.plist` out of LaunchAgents. The installed script is a fixed local copy. To replace it, stop the job and move the previous script and status file out of the application support directory before installing the reviewed replacement.
+
 ### OpenCode guard importer
 
 If a Security release that declares the OpenCode guard was imported with an older importer, rerun synchronization after the importer update. It verifies the original release again and refreshes the generated OpenCode package for the existing tag. OpenCode can pick up the repaired package from the new Marketplace commit.

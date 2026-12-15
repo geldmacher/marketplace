@@ -77,11 +77,16 @@ def gh(*args):
     return subprocess.check_output(("gh", *args), timeout=180)
 
 
-def fetch_release(source, download):
+def fetch_release(source, download, requested_tag=None):
     repo = f"geldmacher/{source}"
     plugin = f"geldmacher-{source}"
-    release = load_json(gh("api", f"repos/{repo}/releases/latest"))
+    endpoint = "latest"
+    if requested_tag is not None:
+        version(requested_tag)
+        endpoint = f"tags/{requested_tag}"
+    release = load_json(gh("api", f"repos/{repo}/releases/{endpoint}"))
     tag = release["tag_name"]
+    require(requested_tag is None or tag == requested_tag, "unexpected release tag")
     version(tag)
     require(release["draft"] is False and release["prerelease"] is False, "release must be published and stable")
     names = ["SHA256SUMS", "provenance.json", *(f"{plugin}-{host}-{tag}.zip" for host in HOSTS)]
@@ -242,14 +247,15 @@ def write_catalogs(root):
     })
 
 
-def synchronize(root, fetch=fetch_release):
+def synchronize(root, fetch=fetch_release, sources=SOURCES):
     index = root / INDEX
     previous = load_json(index.read_bytes()) if index.exists() else {}
     records = dict(previous)
     failures = []
     with tempfile.TemporaryDirectory() as temporary:
         downloads = Path(temporary)
-        for source in SOURCES:
+        for source in sources:
+            require(source in SOURCES, "unknown plugin")
             download = downloads / source
             download.mkdir()
             try:
