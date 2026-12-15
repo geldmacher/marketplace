@@ -2,6 +2,7 @@
 import path from 'node:path';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { checkCaptures } from '../../../src/check-captures.mjs';
 import { resolveHost } from '../../../src/host.mjs';
 import { blockedDetectionResult, runDetectorScan } from '../../../src/detector-scan.mjs';
 import { diagnoseProject, inspectProject, setProjectHook, setupProject } from '../../../src/project-state.mjs';
@@ -56,18 +57,26 @@ function parseArgs(argv) {
   };
 }
 
-function print(value) {
-  process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
-}
-
-function output(value, exitCode = 0) {
-  print(value);
+function output(value, exitCode = 0, compact = false) {
+  process.stdout.write(`${JSON.stringify(value, null, compact ? 0 : 2)}\n`);
   return exitCode;
 }
 
 export function runDesignCli(argv = process.argv.slice(2), options = {}) {
   const { command, action, extraPositionals, flags, host: explicitHost, target, targets, hasSeparator, parseError } = parseArgs(argv);
   const projectRoot = process.cwd();
+  if (command === 'check-captures') {
+    try {
+      if (parseError || target !== undefined || action !== undefined || [...flags].some(flag => flag !== '--json')) {
+        throw new Error(parseError || 'Usage: check-captures [--json] [-- <desktop> <mobile> [other...]]');
+      }
+      resolveHost(explicitHost);
+      const result = checkCaptures(projectRoot, hasSeparator ? targets : undefined);
+      return output(result, result.status === 'ready-for-review' ? 0 : result.status === 'recapture' ? 2 : 1);
+    } catch (error) {
+      return output({ status: 'unverified', captures: [], reason: error.message }, 1);
+    }
+  }
   if (command === 'detect') {
     const unsupportedFlags = [...flags].filter((flag) => flag !== '--json');
     if (parseError || target !== undefined || !hasSeparator || action || extraPositionals.length > 0 || unsupportedFlags.length > 0) {
@@ -99,20 +108,27 @@ export function runDesignCli(argv = process.argv.slice(2), options = {}) {
   const lifecycleOptions = { pluginRoot, host };
   const checkWriter = command === 'setup' || command === 'checks';
   if (checkWriter || command === 'status' || command === 'diagnose') {
-    const allowed = checkWriter ? ['--json', '--apply', '--without-hook'] : ['--json'];
+    const allowed = ['--json'];
+    if (checkWriter) allowed.push('--apply', '--without-hook');
+    if (command === 'diagnose') allowed.push('--compact');
     if ([...flags].some(flag => !allowed.includes(flag)) || action !== undefined || extraPositionals.length || hasSeparator) {
-      throw new Error(`${command}${checkWriter ? '' : ' is read-only'}. Usage: ${command} [--host <host>] [--target <path>] [--json]${checkWriter ? ' [--apply] [--without-hook]' : ''}.`);
+      const extra = allowed.slice(1).map(flag => ` [${flag}]`).join('');
+      throw new Error(`${command}${checkWriter ? '' : ' is read-only'}. Usage: ${command} [--host <host>] [--target <path>] [--json]${extra}.`);
     }
     Object.assign(lifecycleOptions, { target, contextReader: options.contextReader || readProjectContext });
   } else if (target !== undefined) throw new Error('--target is supported only for setup, checks, status and diagnose.');
   if (command === 'status') return output(inspectProject(projectRoot, lifecycleOptions));
   if (command === 'doctor') throw new Error('Use diagnose for Design integration diagnostics. Invoke doctor through the Impeccable skill.');
   if (command === 'diagnose') {
-    return output(diagnoseProject(projectRoot, lifecycleOptions));
+    const diagnosis = diagnoseProject(projectRoot, lifecycleOptions);
+    if (!flags.has('--compact')) return output(diagnosis);
+    const { hook, readiness } = diagnosis;
+    return output({ host, hook, readiness }, 0, true);
   }
   if (checkWriter) {
     return output(setupProject(projectRoot, { ...lifecycleOptions, apply: flags.has('--apply'), enableHook: !flags.has('--without-hook') }));
   }
+  if (flags.has('--compact')) throw new Error('--compact applies only to diagnose.');
   if (command === 'hook' && ['on', 'off'].includes(action)) {
     const written = setProjectHook(projectRoot, action === 'on', lifecycleOptions);
     return output({ written, enabled: inspectProject(projectRoot, lifecycleOptions).hook.enabled, host });

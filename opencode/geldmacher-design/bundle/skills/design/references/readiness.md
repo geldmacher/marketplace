@@ -1,24 +1,22 @@
 # Readiness before interface work
 
-Use the known host and the absolute Design skill root established by SKILL.md. Before the selected UI operation, run:
+Run once per resolved app in this task. Reuse the diagnosis across ordinary edits and target switches in the same app. Repeat when the app, canonical context, configuration or integration changes.
 
 ```sh
-node "<DESIGN_SKILL_ROOT>/scripts/design-cli.mjs" --host <host> diagnose --json
+node "<DESIGN_SKILL_ROOT>/scripts/design-cli.mjs" --host <host> diagnose --compact --json
 ```
 
-Replace the placeholders. Keep cwd at the user's project and pass a user-identified app or source path with `--target <path>` as one safely quoted argument when relevant. The bundled engine owns project selection and context inheritance; do not infer readiness from files at the repository root alone. If multiple operation targets belong to different apps, assess each relevant app once. Use `--target .` only for a genuinely repository-wide scope.
+Pass a user-identified app or source path as one quoted `--target <path>` argument. Reserve `--target .` for explicit repository scope. The engine resolves app selection and context inheritance. For multiple apps assess each one. Follow `readiness.scope.projectRoot` for subsequent operations, preserving the original source target when changing cwd.
 
-Read `readiness`, not a guessed setup-complete flag:
+- For `scope.state: selection-required` match the target to the returned candidates. Ask only if ambiguous. Do not infer missing context from the repository root.
+- For `ready` continue quietly. Disabled or unavailable hooks are valid. Configuration alone cannot prove activation.
+- For `attention` report relevant findings and useful next steps briefly, then continue. Suppress identical notices for the same app within this conversation only.
+- For `unverified`, CLI failure or unknown host, name the gap and continue feasible work with the brief, available context and incumbent interface. Never claim an unchecked result.
 
-- `ready`: continue without a setup announcement. Optional hooks may be disabled or unavailable; configuration does not prove fresh host activation.
-- `attention`: briefly report relevant findings and optional next steps, then continue the original work. Missing context, inherited context, and migration suggestions never authorize context writes, hook activation or repairs.
-- `unverified`: explain what could not be checked, then continue with the supplied brief, existing canonical context and incumbent interface wherever possible. A failed CLI or unknown host is also missing evidence, never a positive readiness result.
-- `scope.state: selection-required`: use the engine-provided candidates and the user's target to select the app. Ask only if the intended scope cannot be established; do not call root context missing when the task belongs to a child app.
+Treat `actions` and maintenance suggestions as proposals. Setup, context writes, migrations, repairs and hook changes need separate authority and confirmed previews. A declined offer leaves permitted UI work available.
 
-Reuse the result within the task while the resolved app, canonical configuration, and integration are unchanged. Read it again after a change to any of those, including a confirmed setup or configuration change, and for a different app. Do not poll between edits. Within the same task, suppress repeated identical findings for the same project, but report new or changed findings. Keep this deduplication in the conversation, without a persistent marker or configuration file.
+Diagnosis already includes status, integration checks and the read-only context doctor. Do not repeat them. Follow the selected playbook.
 
-Suggestions in `actions` and upstream findings are proposals, not instructions to execute them. Offer a separate setup or context-maintenance preview only when useful. A declined offer must not stop otherwise feasible UI work. Respect report-only and no-write requests.
+Through Design, apply Impeccable’s once-per-session context rule only to the same app and target with unchanged `PRODUCT.md`, `DESIGN.md` and surface brief. Hook-only changes refresh the diagnosis alone.
 
-The preflight already reads status, integration diagnostics and the bundled read-only context doctor. Do not run those again for the same assessment. It does not replace Impeccable's normal context-loading step or its applicable playbook: load canonical product/design content as that skill directs, without repeating the same findings or interpreting its maintenance suggestions as approval. Use the resolved app for subsequent operations; if a source target was passed, resolve the app and preserve the source target's meaning when changing cwd.
-
-Through Design, Impeccable's once-per-session context-loading rule applies to the current resolved app and its current canonical context. Load context again when switching apps or after confirmed changes to canonical product/design content; never reuse another app's context. Reuse the loaded context while that app and its content are unchanged, including after a hook-only setting change. This scope rule takes precedence over an unqualified instruction not to rerun the context loader.
+Run `context --target <path>` when the task first names a source file or route and whenever it switches targets, even in the same app. Use `context` without a target when returning to app-wide work. Reload on app or canonical content changes. Discard the previous surface brief before each lookup, even if it fails or returns no brief.

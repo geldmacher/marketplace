@@ -47,7 +47,7 @@ Run each returned `patchCommands` entry to inspect both added and removed lines.
 
 1. Read the bundled Impeccable `SKILL.md` once for its core principles, product modes, and host contract. Do not enter its command routing or select an Impeccable playbook; this Design capability owns change scope, review caps, and reporting.
 
-2. Run Impeccable's context loader once, targeting the most representative in-scope interface file:
+2. For each affected surface, select its most representative in-scope interface file. Under the [readiness rules](readiness.md), reuse unchanged context only for the same app and target. Otherwise load it for that file.
 
    ```bash
    "<IMPECCABLE_SKILL_ROOT>/scripts/impeccable" context --target "<path>"
