@@ -18,20 +18,38 @@ The tag uses the UTC date and first twelve characters of the catalog commit, for
 
 ### Automatic updates on macOS
 
-This optional per-user agent is for machines with Codex, Grok Build and OpenCode already configured against this marketplace. It needs Python 3, GitHub CLI access and the signed-in `codex`, `cursor-agent` and `opencode` CLIs. Run once from a reviewed checkout.
+This optional per-user agent requires Python 3, GitHub CLI access and the signed-in `codex`, `cursor-agent` and `opencode` CLIs. Configure all three hosts against this marketplace first. Use the [Codex sparse checkout](../README.md#codex) for new registrations or [adjust an existing Git source](../README.md#existing-codex-marketplace) before installation. The agent installer leaves Codex configuration and plugin selections untouched.
+
+Run once from a reviewed checkout.
 
 ```sh
 python3 local_updates.py install
 ```
 
-The LaunchAgent runs at login and every 15 minutes while signed in. It verifies the latest stable release against the tag and checks the package trees on `main` before using the native clients. It refreshes the configured Codex source and personal Grok Build index and targets existing OpenCode packages by their exact source. It leaves disabled plugins, hook trust and unrelated sources alone. A host failure is retried independently. Grok Build may need to be open to refresh its desktop cache. Start a new session to pick up updated skills.
+The installer sets `ProcessType` to `Standard` so macOS uses its normal scheduling limits during downloads. With `Background`, a checkout can take longer than the native client's Git timeout. The LaunchAgent runs at login and every 15 minutes while signed in.
+
+It verifies the latest stable release against the tag and checks the package trees on `main` before using the native clients. It refreshes the configured Codex source and personal Grok Build index and targets existing OpenCode packages by their exact source. It leaves disabled plugins, hook trust and unrelated sources alone. A host failure is retried independently. Grok Build may need to be open to refresh its desktop cache. Start a new session to pick up updated skills.
 
 ```sh
 cat "$HOME/Library/Application Support/Geldmacher/Marketplace/status.json"
 launchctl print "gui/$(id -u)/de.geldmacher.marketplace-update"
 ```
 
-To stop scheduled updates, run `launchctl bootout "gui/$(id -u)/de.geldmacher.marketplace-update"` and move `~/Library/LaunchAgents/de.geldmacher.marketplace-update.plist` out of LaunchAgents. The installed script is a fixed local copy. To replace it, stop the job and move the previous script and status file out of the application support directory before installing the reviewed replacement.
+#### Existing LaunchAgents
+
+The installer refuses to overwrite an existing job. To change only the scheduling of a previous installation, check that the job is idle and that its plist points to the installed Geldmacher script. Back up the plist first. If it still uses `Background`, run the following commands as the signed-in user.
+
+```sh
+plist="$HOME/Library/LaunchAgents/de.geldmacher.marketplace-update.plist"
+domain="gui/$(id -u)"
+plutil -replace ProcessType -string Standard "$plist" &&
+  launchctl bootout "$domain/de.geldmacher.marketplace-update" &&
+  launchctl bootstrap "$domain" "$plist"
+```
+
+Reloading starts a check immediately. Verify `ProcessType` with `plutil -extract ProcessType raw "$plist"`, then check the job and status file above. The scheduling change preserves the installed script and update history. If bootstrap fails, restore the saved plist and bootstrap it again.
+
+To stop scheduled updates, run `launchctl bootout "gui/$(id -u)/de.geldmacher.marketplace-update"` and move `~/Library/LaunchAgents/de.geldmacher.marketplace-update.plist` out of LaunchAgents. The installed script is a fixed local copy. To replace it, stop the job and move the previous plist, script and status file to a backup directory before installing the reviewed replacement.
 
 ### OpenCode guard importer
 
