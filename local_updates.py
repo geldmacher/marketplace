@@ -1086,7 +1086,7 @@ def install():
     plist.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(__file__, script)
     job = {
-        "Label": LABEL, "RunAtLoad": True, "StartInterval": 900, "ProcessType": "Background",
+        "Label": LABEL, "RunAtLoad": True, "StartInterval": 900, "ProcessType": "Standard",
         "WorkingDirectory": str(ROOT), "ProgramArguments": [sys.executable, "-I", str(script)],
         "EnvironmentVariables": {
             "PATH": f"{HOME}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",

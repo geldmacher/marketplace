@@ -29,16 +29,37 @@ In a Cloud project, use the **+** menu next to the coordinator prompt to search 
 
 ## Codex
 
+For a new installation, register the Git source once with both sparse paths. Codex needs `.agents/plugins` for the catalog and `codex` for all four plugin packages. Skipping the other hosts' packages reduces the risk of a Git timeout. If the source is already registered, [update its existing entry](#existing-codex-marketplace) instead.
+
 ```sh
-codex plugin marketplace add geldmacher/marketplace
-codex plugin list
-codex plugin add '<plugin-id>@geldmacher-marketplace'
-codex plugin marketplace upgrade geldmacher-marketplace
+codex plugin marketplace add geldmacher/marketplace --sparse .agents/plugins --sparse codex
+codex plugin list -m geldmacher-marketplace --available
 ```
 
-Replace `<plugin-id>` with an ID from the table. In the desktop app, open the Plugins Directory and select **Geldmacher Marketplace**. Start a new task after installing or upgrading and verify the installed version.
+Choose a plugin ID from the table and replace `<plugin-id>` below. In the desktop app you can also open the Plugins Directory and select **Geldmacher Marketplace**.
+
+```sh
+codex plugin add '<plugin-id>@geldmacher-marketplace'
+```
+
+For later updates, run `codex plugin marketplace upgrade geldmacher-marketplace`. Start a new task after installing or upgrading and verify the installed version.
 
 When Security supplies a Guard hook, trust it in `/hooks` (or **Settings → Hooks**). The hook reads the active plugin bundle. Check for pending hook review after an update. Resumed or forked tasks keep their previously loaded context, so start a fresh task after trusting, updating, or removing Security to pick up that change.
+
+### Existing Codex marketplace
+
+Run `codex plugin marketplace list --json` and confirm that `geldmacher-marketplace` points to the Git repository `geldmacher/marketplace`. If it uses a full checkout, back up your Codex `config.toml` (normally `~/.codex/config.toml`). In the existing `[marketplaces.geldmacher-marketplace]` table, add the following setting or replace its empty list.
+
+```toml
+sparse_paths = [".agents/plugins", "codex"]
+```
+
+If you already use custom sparse paths, append only the missing paths to the existing list. Keep the source, Git ref, plugin selections and hook trust settings unchanged. Upgrade the existing registration and verify that all four plugins appear in the catalog.
+
+```sh
+codex plugin marketplace upgrade geldmacher-marketplace
+codex plugin list -m geldmacher-marketplace --available
+```
 
 ## OpenCode
 
