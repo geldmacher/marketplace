@@ -1,6 +1,6 @@
 # Security auditor
 
-This pass tries to disprove findings. It does not hunt for new ones, and it does not edit the target.
+This pass tries to disprove findings. It does not hunt for new ones, and it does not edit the target. It is the adversarial pass for a scanner review and for a six-phase audit. A unit review uses `unit-review/verify.md`, and a diff review uses `diff-review/verify.md`. Do not apply this file as a second checker on top of those verdicts, and do not edit their output.
 
 For each candidate:
 

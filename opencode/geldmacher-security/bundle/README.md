@@ -18,7 +18,7 @@ OpenCode lists each skill that has a description. Model auto-invocation stays en
 
 - Type `@security` to load that skill by id. The default intensity is quick.
 - Type `/security` to run the matching command, which loads the same skill.
-- Type `@security-audit` or `/security-audit` for the full six-phase audit.
+- Type `@security-audit` or `/security-audit` for a full audit. The default is the vendored unit review.
 
 The same pair works for `security-guard-setup`.
 

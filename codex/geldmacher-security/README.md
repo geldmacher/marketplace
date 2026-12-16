@@ -8,9 +8,9 @@ Security is a plugin for **Grok Build (formerly Cursor), Codex, and OpenCode 2.1
 
 - **Quick** looks at the current diff and reports the abuse path and whether it can happen here.
 - **Review** follows that diff into the affected modules and reads scanner output when a scanner is already available.
-- **Audit** runs a six-phase pass and keeps a finding confirmed only after a separate pass fails to disprove it.
+- **Audit** runs the vendored unit review and keeps a finding confirmed only after a separate pass fails to disprove it. The six-phase method remains available when you ask for it.
 
-The audit method is the Cloudflare [security-audit skill](https://github.com/cloudflare/security-audit-skill) at commit `c1c8a8c`, vendored under [skills/security/references](skills/security/references/UPSTREAM.txt) with its [MIT license](skills/security/references/LICENSE).
+The audit method is the Cloudflare [security-audit skill](https://github.com/cloudflare/security-audit-skill) at commit `8304034`, vendored under [skills/security/references](skills/security/references/UPSTREAM.txt) with its [MIT license](skills/security/references/LICENSE).
 
 [![Validate](https://github.com/geldmacher/security/actions/workflows/validate.yml/badge.svg)](https://github.com/geldmacher/security/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

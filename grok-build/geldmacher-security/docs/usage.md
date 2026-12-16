@@ -74,9 +74,11 @@ $geldmacher-security:security Review the current diff and the modules it affects
 
 The scanners are `composer audit`, `npm audit`, `pnpm audit`, `pip-audit`, `gitleaks`, `semgrep`, and `osv-scanner`. A missing scanner is listed under what was not checked. Scanner output is deduplicated and still has to pass the reachability standard. The agent writes `findings.json` outside the repository, validates it, and uses the validated records to write `security-summary.md`. It does not install a scanner globally unless you agree, and it does not add the scanner as a project dependency.
 
+Ask for the vendored diff review when you want that workflow for one diff, branch, pull request, or merge request. That pass uses the vendored packet and gate instead of this scanner list.
+
 ## Audit
 
-**When:** you explicitly want the six-phase pass over the repository or a scope you name. This is not the default.
+**When:** you explicitly want an audit of the repository or a scope you name. The default audit is the vendored unit review. Ask for the six-phase method when you want a coverage ledger, sandboxed reproduction, or that workflow by name. This is not the default intensity.
 
 **Grok Build:**
 
@@ -100,11 +102,11 @@ $geldmacher-security:security-audit Audit this repository. Do not probe producti
 
 A named scope is the same request with the paths added, for example `Audit src/auth and its callers.` The report says what was left outside that scope. The pass does not probe production or other live shared systems. It does not execute repository code unless a sandbox with the controls in the vendored method is available. This plugin does not provide that sandbox, so blocked execution stays `needs_validation`.
 
-The audit validates the final `findings.json` and `coverage-ledger.json` before writing `security-summary.md`. Only findings the independent pass does not disprove stay `confirmed` in a completed audit.
+A dependency check or an agent-process launch waits for you to type a confirmation phrase in a terminal. Declining that step records a coverage gap and the audit continues. A unit review keeps the artifacts of that workflow and writes `security-summary.md` from its final report. It does not use the report validator. A six-phase audit validates the final `findings.json` and `coverage-ledger.json` before writing `security-summary.md`. Only findings the independent pass does not disprove stay `confirmed` in a completed six-phase audit. A diff review of one change is a review, not this audit. [Review](#review) names it.
 
 ## Check a report
 
-Quick stays in the conversation. For review and audit, the agent uses the [report validator](../skills/security/scripts/validate-report.mjs). Both checks are read-only. You can repeat them from the plugin root with Node.js. Set `reportDir` to the directory of this run and use `review` or `audit` for `level`.
+Quick stays in the conversation. A unit review and a vendored diff review keep their own artifacts. For a scanner review and a six-phase audit, the agent uses the [report validator](../skills/security/scripts/validate-report.mjs). Both checks are read-only. You can repeat them from the plugin root with Node.js. Set `reportDir` to the directory of this run and use `review` or `audit` for `level`.
 
 Each review starts with a fresh directory and a new UUID in `run-metadata.json`, for example `{"run_id":"7d10cd04-5217-4683-86bc-37585cb11037"}`. Keep the ID unchanged when rechecking the same review. Never reuse it for another review, even with identical findings.
 
@@ -119,7 +121,7 @@ node "$validator" --final "$level" "$reportDir"
 
 Preparation validates the findings and run metadata and prints one SHA-256 marker for the level and the exact JSON inputs. The final check rereads those inputs and requires a nonempty summary with the matching marker. After changing any input, rerun preparation and regenerate the summary. An error exits nonzero. Report the run as incomplete until the checks pass.
 
-An audit also binds the marker to the coverage ledger. The [audit instructions](../skills/security/references/levels.md#audit) list the required repository, revision, scope and execution metadata. The run needs `run_status` set to `complete` after independent verification, no outstanding `incomplete_reason`, at least one reviewed path, and a final finding for each candidate fingerprint. Open decisions and unfinished units prevent completion. A validated `needs_validation` record is a final decision about missing evidence. Disclose coverage limits even when all checks pass.
+A six-phase audit also binds the marker to the coverage ledger. The [audit instructions](../skills/security/references/levels.md#audit) list the required repository, revision, scope and execution metadata. The run needs `run_status` set to `complete` after independent verification, no outstanding `incomplete_reason`, at least one reviewed path, and a final finding for each candidate fingerprint. Open decisions and unfinished units prevent completion. A validated `needs_validation` record is a final decision about missing evidence. Disclose coverage limits even when all checks pass.
 
 Zero findings are valid. A matching marker checks input consistency only. It cannot verify the prose, prove independent review, or establish complete coverage. To validate a findings file alone, the original `node "$validator" "$reportDir/findings.json"` still works.
 

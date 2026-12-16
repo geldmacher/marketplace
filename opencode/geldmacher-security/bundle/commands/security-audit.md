@@ -1,5 +1,5 @@
 ---
-description: "Run the full six-phase security audit. Use only when the user explicitly asks for an audit, a source pen-test, or a full end-to-end security review."
+description: "Run the full security audit. Use only when the user explicitly asks for an audit, a source pen-test, or a full end-to-end security review."
 ---
 
 <!-- geldmacher-security:opencode-command -->
