@@ -233,18 +233,36 @@ def security_guard_needs_refresh(root, package):
     return False
 
 
-def write_catalogs(root):
+def host_catalogs():
     names = [f"geldmacher-{source}" for source in SOURCES]
-    write_json(root / ".cursor-plugin/marketplace.json", {
-        "name": CATALOG, "owner": {"name": "Geldmacher"},
-        "plugins": [{"name": name, "source": f"grok-build/{name}"} for name in names],
-    })
-    write_json(root / ".agents/plugins/marketplace.json", {
-        "name": CATALOG, "interface": {"displayName": "Geldmacher Marketplace"},
-        "plugins": [{"name": name, "source": {"source": "local", "path": f"./codex/{name}"},
-                     "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
-                     "category": "Productivity"} for name in names],
-    })
+    return {
+        Path(".cursor-plugin/marketplace.json"): {
+            "name": CATALOG, "owner": {"name": "Geldmacher"},
+            "plugins": [{"name": name, "source": f"grok-build/{name}"} for name in names],
+        },
+        Path(".agents/plugins/marketplace.json"): {
+            "name": CATALOG, "interface": {"displayName": "Geldmacher Marketplace"},
+            "plugins": [{"name": name, "source": {"source": "local", "path": f"./codex/{name}"},
+                         "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+                         "category": "Productivity"} for name in names],
+        },
+    }
+
+
+def write_catalogs(root):
+    for path, catalog in host_catalogs().items():
+        write_json(root / path, catalog)
+
+
+def verify_catalogs(root):
+    for path, catalog in host_catalogs().items():
+        file = root / path
+        require(file.is_file() and not file.is_symlink() and file.read_bytes() == json_bytes(catalog),
+                f"missing or incorrect host catalog: {path}")
+        for plugin in catalog["plugins"]:
+            source = plugin["source"]
+            package = root / (source if isinstance(source, str) else source["path"])
+            require(package.is_dir() and not package.is_symlink(), f"missing catalog package: {package}")
 
 
 def synchronize(root, fetch=fetch_release, sources=SOURCES):
@@ -279,7 +297,8 @@ def synchronize(root, fetch=fetch_release, sources=SOURCES):
             except (ValueError, KeyError, TypeError, BadZipFile, OSError,
                     json.JSONDecodeError, subprocess.SubprocessError) as error:
                 failures.append(source)
-                print(f"{source}: {str(error).splitlines()[0]}")
+                message = str(error).strip().partition("\n")[0] or type(error).__name__
+                print(f"{source}: {message}")
                 continue
             publish_packages(root, source, packages)
             records[source] = record
