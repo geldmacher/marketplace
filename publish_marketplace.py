@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 from sync_marketplace import (
     INDEX, SOURCES, VERSION, fetch_release, gh, load_json, require, sha256,
-    synchronize, verify_release, version,
+    synchronize, verify_catalogs, verify_release, version,
 )
 
 REPO = "geldmacher/marketplace"
@@ -40,6 +40,7 @@ def check_asset(release, data):
 
 def verify_existing_snapshot(root, records):
     """Recover a missing release only from packages that still match their upstream proof."""
+    verify_catalogs(root)
     for source in SOURCES:
         with tempfile.TemporaryDirectory() as directory:
             download = Path(directory)
@@ -55,6 +56,7 @@ def verify_existing_snapshot(root, records):
 
 
 def publish(root, *, imported=False):
+    verify_catalogs(root)
     data = (root / INDEX).read_bytes()
     records = load_json(data)
     require(set(records) == set(SOURCES), "incomplete catalog")
@@ -133,7 +135,8 @@ def run(root):
 
             if synchronize(root, fetch, sources=(source,)):
                 failures.append(source)
-                continue
+                # Advancing this source would hide the failed version from pending() on retry.
+                break
             if commit_catalog():
                 publish(root, imported=True)
     require(not failures, "could not synchronize " + ", ".join(failures))
