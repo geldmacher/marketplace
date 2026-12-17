@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.10.1
+
+- Refresh the vendored Cloudflare security-audit skill from commit `8304034` to `0f8d276`. The update accepts six-phase hunter (`units`) and coverage critic (`missing_units`) replies in `delegate/run-agents.cjs` and `diff-review/gate.cjs`, rejects replies from agent processes that exit nonzero or are killed, reports `deps.json` dependency-check errors as gaps in `unit-review/final-report.cjs`, extracts ZIP dependency sources on Windows without `unzip`, handles `dev 0n` and missing file IDs in `safe-open.cjs` and `target-files.cjs`, and lets `unit-review/plan-units.cjs` review large data files named explicitly with `--scope`. Upstream GitHub Copilot CLI harness entries remain unmodified in the vendored files; this plugin does not add GitHub Copilot CLI as a supported host.
+
 ## 0.10.0
 
 - Require a terminal confirmation before a unit-review dependency check or agent-process launch. The plugin wrapper rejects `--yes` and a non-interactive shell. A decline writes `coverage-gap.json` and the audit continues.

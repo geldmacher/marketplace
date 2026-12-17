@@ -1,6 +1,6 @@
 url: https://github.com/cloudflare/security-audit-skill
-commit: 8304034de403082b389a20eeef0e19ad4bc2078c
-date: 2026-12-15
+commit: 0f8d276b99c3d6ad50bd37c919d8ee76f92c5ba9
+date: 2026-12-16
 license: MIT (LICENSE in this directory; copyright Cloudflare, Inc.)
 
 Local modifications: none. Each file below is a byte-for-byte copy.
@@ -13,7 +13,7 @@ Not vendored, and why:
 - Repository files outside the skill are not vendored: containers/, CONTRIBUTING, SECURITY.md, and issue templates.
 - examples/sparse-checkout/ is a test fixture, not a skill file. The vendored tests resolve it from the skill directory (`../../examples` or `../../../examples`). In this repository that path is skills/examples/sparse-checkout/. Those three files are byte-for-byte copies of upstream examples/sparse-checkout/. They are not part of the skill hashes below, and the plugin packages do not include them.
 - delegate/omp-audit-reader.md, delegate/omp-source.py, and delegate/omp-source.test.py are the Oh My Pi (OMP) reviewer. This plugin supports Grok Build (formerly Cursor), Codex, and OpenCode, and does not assume OMP. DELEGATION.md still describes that path; those three files are absent here, so it cannot be followed. Codex and OpenCode reach delegate/run-agents.cjs only through the plugin wrapper after a terminal confirmation. Grok Build starts subagents; run-agents.cjs has no Grok Build harness.
-- run-agents.cjs includes an Antigravity harness entry. This plugin does not add Antigravity as a supported host.
+- run-agents.cjs includes Antigravity (`agy`) and GitHub Copilot CLI (`copilot`) harness entries (and DELEGATION.md, diff-review/gate.cjs, and the GitHub Actions examples reference them). Those files stay unmodified to preserve byte-for-byte vendoring, and this plugin does not add Antigravity or GitHub Copilot CLI as supported hosts.
 
 Plugin-owned files, not part of the snapshot: skills/security/SKILL.md, references/finding-standard.md, references/levels.md, references/auditor.md, references/post-quantum.md, skills/security/scripts/validate-report.mjs, and skills/security/scripts/audit-step.mjs.
 
@@ -22,7 +22,7 @@ b0f5c101d3ed4e62809c4f83d6621b2bb484dcc83e308587ccc894b60b445e2e  ATTACK-CLASSES
 7b53a42545a59b3a956a1d62ea93d511e7a893a8545d91343208710203a9325a  CLIENT-SIDE.md
 31a451fda67223aa246357dfa9d956095e9d996e0533cad33332a3db213ec4cb  CLOUD-AND-DEPLOYMENT.md
 b738277d8e6916ef29f01fec895639c8e77e3357c2d03d4a739c30bba20fe3cc  DATA-ISOLATION-AND-LIFECYCLE.md
-f4715d1eb2f792ece5b7a65ae54e676828b4ab289dfd6da986121c714970d4d9  DELEGATION.md
+b2cbd1149a3ac6390f97fdd7846aa866d64ce2b4b5a5a40a2ce08bd43c0d384c  DELEGATION.md
 2b2c2e34d4030b8029878c09745a204ced38f25dbc38037626ec5fad77d5fcc8  DESKTOP-MOBILE-AND-LOCAL-IPC.md
 72111ee3209136701da3af574419f1fbec03dcbc2bdfee6a306744b86cd5d00a  DIFF-REVIEW.md
 f06078c701b67ac345e48033e026fa3b1d25ad4e5b42f4b706a5b54dac1bc667  FRAMEWORK-DEFAULTS.md
@@ -43,17 +43,17 @@ b4f5dc2c42fd1cd06f7e1c9a57f9bf21d5aef1c0929761101ff45822e7a60b7f  advise.cjs
 a88c987cce575a2b4a3c0891b564d9beb83ede69cc1c509b4a0f1db53e722cfb  advise.test.cjs
 554f5222b43f1bbb61dea86839977980f07cf08408cd8963eab6d80b7c9e311a  attack-classes.cjs
 f8eeebf21bc7876593c0e6dfdca09114832c22144914ac8c601223f80eb29358  attack-classes.test.cjs
-a25a2bca9c000ba71e5db06077242f482a356128e52a9cc6700bc1d37c19a2ee  delegate/run-agents.cjs
-a67e27cff3ca2835e0db6e4fd9556e7afa17c96653e3bf73f02d0c8c94a7c2c8  delegate/run-agents.test.cjs
+19ba4757ea22a7c2ec505e7f028da8bd7be28dd27db1fd26e78f771a5744d890  delegate/run-agents.cjs
+3bb7a73af5bd669e620edde7ba4883eccf6c8fbfb9db8222d868f07a5f0bf758  delegate/run-agents.test.cjs
 b714c5e48254a6db8e82f7a0f41362c479eb7b80510b30e2da5c4d608a4ec983  deps/parsers.cjs
-e3aedb8412f932b43c24a7bdf01ff99aec6792e3d271c59b9e820929fb48fe75  deps/scan-deps.cjs
+ac466089d711252b5786076a1e667d0b754948e63bffcb0f35074a8638c2be35  deps/scan-deps.cjs
 5037e9d4d429d4ae3a851cc8cef505123292a038ab0cb5bd6035a72416ae1442  deps/scan-deps.test.cjs
 9745989e535194a0bfcd0c3d4d92db37d46b92f29bfa12384f1337b2d7f1f1d6  diff-review/build-packet.cjs
 eae65f01f05e510e9d31f4179d70a525c9acbb69b72ed2615719f6f63e5fef4b  diff-review/build-packet.test.cjs
-3f40ab37d3e678eefb4a1767706aba55c853d0b86a448404027466623e366525  diff-review/examples/github-actions.yml
+d9a769f553e7bbb269ba45df34e69ca77710849ed2c5de799b7d8c9b8363037d  diff-review/examples/github-actions.yml
 f0233d5b5ba6cf7dc43a7d03097345fd718b3d1cd6a7da479af3d438a553b2ba  diff-review/examples/gitlab-ci.yml
-3bb035f1657b01ed75907b6a5f71af1ef799927b9ed74fc4bc99e8457dd1b02b  diff-review/gate.cjs
-c46ba3ac1cfc5205adbaa5a2c273d2a1c3670f6278dcc2505ee688884dd76b5f  diff-review/gate.test.cjs
+6ca9707fcf5697306c42d745af07df9b4d3622ca35e177119624b6b414251283  diff-review/gate.cjs
+e42a26d6569845777868d1112fd43f363c4f38ed4c3ba041b38327e6809590aa  diff-review/gate.test.cjs
 73e2ff8801d022d23040b9401d43443b4d1ceb7caf7d92d27ab3f3288c7bb224  diff-review/host-contract.test.cjs
 78533ee9927fd2c8322f8cd4e9f68100e976d7c58184ba2116eac0a51f13a46e  diff-review/instructions.host.md
 8d9ead7b0f567ab43fe884403373b25ef6bbc102e21fc8598b6106a853c0ee5e  diff-review/instructions.md
@@ -67,29 +67,30 @@ f5d7e9a6d574ab8cfa25c38dbbfbb514f5b0fde1175842644e361e12b6f23e90  org-context.cj
 6575c9de4a62255699ea052ebf9a49ebfb373a32891bcd89af6f55cc84b35519  report-schema.json
 4ce6fc80548450a47278d2d2b10ac796894830566e29754fee2a50b4b06e6953  safe-git.cjs
 2d0b5cefbbe5ada4ece79de21ef0e884de7af81f0a7d3744d3c8128412ccc997  safe-git.test.cjs
-00d7f1bc8e96a784442889f93418b162ecf0b521c7db63dbdf2490e9e2b94764  safe-open.cjs
-20dded01a3cd0c837783d2161803b4c2a004ad19e2c68719587420e579588154  safe-open.test.cjs
-676d4ecd1c7a244346b0941b6c3e7d26f0ceb8e26eacc76147368d5f845a7656  target-files.cjs
-8c16d7aa416ec695911ddbff1c88b0fd21f280b7694b01ca0410cf0cf34b799f  target-files.test.cjs
+96b5efcd4e8335f9662a086b494c895f21dcc00b2570e79042abae7fdb4e57f7  safe-open.cjs
+2ee8ae62452fd3fbf7bf4df45b41f89878eea20fa4d2ff80c8f6c37f6d6f5187  safe-open.test.cjs
+5a6a44048372de84365e79b4468a463c213c0136702f9e5ab6ca4448f8b7774d  scan-deps-zip.test.cjs
+0dc8f4b12379546389524e9404b201d0426fe44ed6e85dca563b84885af323f3  target-files.cjs
+6ad5c01920fe5b6c666709f1b5b510e446e07f0710af0949f3707cbbd023a8a9  target-files.test.cjs
 581ee6fe6c12d8a638ae218b290f97b7cab6a46b47c0b868d2cc6b1ea12f816e  unit-review/candidate-rules.md
 56775dda67a513bc6d609f108d3f0ef1201f57c7a4b62274b0af1f6777c5c574  unit-review/chain.md
 bab206e5b11cb99f5f6cb69d14182be0101a61a2593369bb74bff6c1c0630302  unit-review/cross-unit.cjs
 baf941b9f079a79408f2320e8487969c27011d41f152df987475e31200625e5f  unit-review/cross-unit.md
-d505da3982bb66540e50e601f64ff4b37890c4143e50a3b580ea6379945ac8a0  unit-review/cross-unit.test.cjs
+36900ee872948403ef6e114eb551b2408a79f80d263637a331860a948bc96ee0  unit-review/cross-unit.test.cjs
 0fe70bb461fb95ec2f34f13e625db4085d6b4af153d4d93fc649dd0f0fd41c02  unit-review/dep-parser.md
 0041401522764a93c19f369cea00540829df946fec38a50f21263b22c26e9c83  unit-review/entry-group.md
 3701c74d9263304e0497e51ca14bd534adc0fd26b8cbfce419f509fc57759ce9  unit-review/entry-inventory.md
-18d514974c95e92ccbeb597513945c5339435c119990c56f5769d79e5b768c45  unit-review/examples/github-actions.yml
+ed284d0b5799194ff2fa9e022d64b1231b84454226852e11f16b63c4a1015f64  unit-review/examples/github-actions.yml
 e2e865a9c5ac4199b0d1d6ce35c77b3f0ceb92c94c85185e771b5644d00897ab  unit-review/examples/gitlab-ci.yml
-433b9cea6965da60c6b39e97fb47a67a7975d7827aa0db082ea4cf0dd6fd2fd7  unit-review/final-report.cjs
-f123608f769a30e9945cf5fa6cafac068ca210e3f4f199b64465105cc0db0631  unit-review/final-report.test.cjs
+edcd87e44d6fd3509b64083e37789233f1279596586b58436906ddc8aedb2eb5  unit-review/final-report.cjs
+09576a95e7daae16d39045db2d6491db74529bd121a50931689bfbd4b01fccd6  unit-review/final-report.test.cjs
 394f9c4828d6c7f1b074663b58ec6bb1c9d05df274c9efa5f78dc116aaadfa7c  unit-review/instructions.md
 44303b65acc666fe09d0a1eb3259dd38f068e869646177041c5a4bd166b3947a  unit-review/lifecycle-flow.md
 7e5297a99f96313dd31e1cb47d3b5b31ae48ed69ca0a1d893bdc18ba8cff4183  unit-review/lifecycle-inventory.md
 89c7427e581bea1172b0d2cbe3d5c50145c3880457b7ff40c08405d40feda3be  unit-review/merge-units.cjs
 942c66500fc09216d55e5f0f702a193e06a096a16d0cb4637e772cd3e12c4d86  unit-review/merge-units.test.cjs
-d80e563467f871effa60243c0dd7834c27c611457aa1a1c5eaca4969f52914cd  unit-review/plan-units.cjs
-c42368196ce66d0cb3e8230ede863190dce08575807efe001b2d6f669519b8ee  unit-review/plan-units.test.cjs
+0d9a123bd663868516a1fff27f804f16b4e1fc670592c58097c9641f647781dc  unit-review/plan-units.cjs
+f17d7fee75ee3a4ac6254624ee4974d829c1b1be43fd2c9e53848a49ebc71fe7  unit-review/plan-units.test.cjs
 4810f5d45e6168dc23dea54c41e3c9ce8b5acd3ca1d7f87d3fac233a0e0a73b6  unit-review/variant.md
 fb91b12e88b35866f1b6d55fb25f3c30a2e178f1599d2187776515798d5f1897  unit-review/verify.md
 3e7a1e27eb92dd3ae8dda796f4959e4ed907dff6ed403def7a364d972bfb8bb5  validate-coverage-ledger.cjs
