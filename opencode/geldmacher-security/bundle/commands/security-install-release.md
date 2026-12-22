@@ -1,5 +1,5 @@
 ---
-description: "Install, update, inspect, or roll back Security from its published GitHub releases when explicitly requested."
+description: "Install, update, or inspect Security from its published GitHub releases when explicitly requested."
 ---
 
 <!-- geldmacher-security:opencode-command -->
