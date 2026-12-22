@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runBundledImpeccable } from './impeccable-runtime.mjs';
 import { impeccableRuntimeEnvironment } from './impeccable-runtime.mjs';
-import { resolveEngine } from './impeccable-engine.mjs';
+import { ensureEngine } from './impeccable-engine.mjs';
 import { createEngineOutputStream, createTextLineFilter, rejectBundledAccountCommand } from './impeccable-plugin-commands.mjs';
 import { resolvePluginHost } from './host.mjs';
 import { spawn } from 'node:child_process';
@@ -18,7 +18,7 @@ if (accountRefusal) {
   // Long-running live and image commands must expose readiness/progress while
   // running. Keep the bounded synchronous facade for detector and hook callers.
   try {
-    const runtime = resolveEngine(pluginRoot);
+    const runtime = await ensureEngine(pluginRoot);
     const host = resolvePluginHost(undefined, pluginRoot);
     const child = spawn(runtime.file, [command, ...args], { cwd: process.cwd(), shell: false, env: impeccableRuntimeEnvironment(host, pluginRoot), stdio: ['inherit', 'pipe', 'pipe'] });
     let failed = false;

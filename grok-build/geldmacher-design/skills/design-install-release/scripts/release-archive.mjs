@@ -2,7 +2,7 @@ import { inflateRawSync } from "node:zlib";
 import { PLUGIN_NAME, contentSummary } from "./release-format.mjs";
 
 const maxArchive = 64 * 1024 * 1024;
-// Engine 0.1.51's five binaries expand to about 129.4 MiB before the rest of the package.
+// Retained at 160 MiB so rollbacks to releases through v0.34.0 (which bundled five ~129.4 MiB binaries) remain installable.
 const maxExpanded = 160 * 1024 * 1024;
 
 // Read only the ordinary, single-disk ZIP format emitted by the release publisher.

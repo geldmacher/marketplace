@@ -69,7 +69,7 @@ Self-serve stops at `ignore-value`; ask the user before adding `ignore-file` or 
 
 - Never hand-edit `.impeccable/config.json` or `.impeccable/config.local.json` from this command; always use `impeccable hooks` so schema validation runs. Exception: `detector.extensions` has no admin subcommand, so edit only that field when adding a template stack.
 - Never modify the hook launcher or engine binary from this flow.
-- When a user asks how far to trust the hook, say it runs the verified in-package engine with the agent's environment. It does not download a binary. Do not call it sandboxed.
+- When a user asks how far to trust the hook, say it runs the pinned, SHA-256-verified Impeccable engine from the local cache with the agent's environment. On first run for a pinned version, the launcher downloads only the matching platform binary from the pinned GitHub release and verifies its SHA-256 checksum before installing it. Do not call it sandboxed.
 - On **Grok Build (formerly Cursor)**, `preToolUse` checks proposed Write/Edit/Shell write content and denies only when the real detector finds an issue. The denial message is visible to the agent as the tool error, so the agent can reconsider before the bad write lands. Claude Code, Codex, and GitHub Copilot do not block the edit; they emit a post-edit reminder instead. Disabling stops both blocking and reminders.
 - Malformed shared or local configuration produces a visible diagnostic and skips enforcement. Repair requires a deliberate edit; valid defaults never hide the failure.
 - Use `/impeccable hooks off` to disable plugin hooks for this project. The plugin uses canonical configuration and does not honor the standalone IMPECCABLE_HOOK_DISABLED override.

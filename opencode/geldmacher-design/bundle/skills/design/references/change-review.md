@@ -63,7 +63,7 @@ Run each returned `patchCommands` entry to inspect both added and removed lines.
 
 5. Inspect removed lines for lost accessible names, semantic elements, labels, focus treatment, keyboard reachability, reduced-motion handling, logical layout properties, language direction, wrapping behavior, color tokens, and user-facing information. A removed signal is a lead; report a regression only when the change has no equivalent replacement.
 
-6. Run the bundled detector at most once when all selected files exist in the active worktree, the platform is web, and the input is within the detector's supported size. Pass only scannable UI files:
+6. Run the pinned Impeccable detector at most once when all selected files exist in the active worktree, the platform is web, and the input is within the detector's supported size. Pass only scannable UI files:
 
    ```bash
    node "<DESIGN_SKILL_ROOT>/scripts/design-cli.mjs" --host <host> detect --json -- <files>

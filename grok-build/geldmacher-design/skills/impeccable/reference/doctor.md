@@ -35,4 +35,4 @@ Severity prescribes the action, not urgency; report all three groups in one pass
 
 ## Opting out of the boot check
 
-`impeccable context` reports the cheap subset at session start. Its notice cache is isolated per invocation and removed afterward; report findings once per task. Set `"stalenessCheck": false` in `.impeccable/config.json` or `IMPECCABLE_NO_STALENESS_CHECK=1` to disable that check. Explicit doctor remains available. The plugin launcher requires Node.js 22 or newer and runs only the verified platform engine bundled in this plugin.
+`impeccable context` reports the cheap subset at session start. Its notice cache is isolated per invocation and removed afterward; report findings once per task. Set `"stalenessCheck": false` in `.impeccable/config.json` or `IMPECCABLE_NO_STALENESS_CHECK=1` to disable that check. Explicit doctor remains available. The plugin launcher requires Node.js 22 or newer and runs only the pinned, SHA-256-verified platform engine binary cached locally on demand.

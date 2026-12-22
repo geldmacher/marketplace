@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { describeBackgroundDownload, inspectEngineCache, startBackgroundEngineDownload } from '../src/impeccable-engine.mjs';
 import { runBundledImpeccable } from '../src/impeccable-runtime.mjs';
 import { detectProjectConflicts, projectRootFromEvent, readHookActivation } from '../src/project-state.mjs';
 
@@ -17,7 +18,9 @@ export function evaluatePluginHook({
   event = {},
   projectRoot,
   pluginRoot,
+  env = process.env,
   runtime = runBundledImpeccable,
+  backgroundDownload = startBackgroundEngineDownload,
 } = {}) {
   const root = path.resolve(projectRoot || projectRootFromEvent(event));
   const activation = readHookActivation(root);
@@ -34,7 +37,24 @@ export function evaluatePluginHook({
     };
   }
 
-  const resolvedPluginRoot = path.resolve(pluginRoot || process.env.CURSOR_PLUGIN_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+  const resolvedPluginRoot = path.resolve(pluginRoot || env.CURSOR_PLUGIN_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+  if (runtime === runBundledImpeccable) {
+    try {
+      const cache = inspectEngineCache(resolvedPluginRoot, { env });
+      if (cache.state === 'missing') {
+        const bg = backgroundDownload(resolvedPluginRoot, { env });
+        if (!bg.ready) {
+          return {
+            payload: allow(diagnostic(describeBackgroundDownload(bg, 'edit allowed'))),
+            diagnostic: true,
+          };
+        }
+      }
+    } catch (error) {
+      return { payload: allow(diagnostic(`Detector failed non-blocking: ${error.message}`)), diagnostic: true };
+    }
+  }
+
   const child = runtime({
     scriptId: 'cursor-hook',
     host: 'cursor',
@@ -42,7 +62,8 @@ export function evaluatePluginHook({
     cwd: root,
     input: JSON.stringify(event),
     timeout: 7000,
-
+    allowDownload: false,
+    env,
   });
 
   if (!child.started || child.status !== 0) {

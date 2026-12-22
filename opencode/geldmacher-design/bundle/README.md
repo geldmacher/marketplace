@@ -27,7 +27,7 @@ Critique and review report findings; shape produces a plan. Implementation needs
 
 ## Install and update
 
-Use the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace) when it supports your host, or follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Older local copies and release installs are not removed automatically. See [upgrading from older installs](docs/installation.md#upgrading-from-older-installs). Design requires Node.js 22 or newer.
+Use the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace) when it supports your host, or follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Older local copies and release installs are not removed automatically. See [upgrading from older installs](docs/installation.md#upgrading-from-older-installs). Design requires Node.js 22 or newer. On the first Impeccable engine run for a pinned version, Design downloads only the active OS/architecture binary over HTTPS, verifies its vendored SHA-256 checksum, and caches it locally (see [first-run engine download and local cache](docs/installation.md#first-run-engine-download-and-local-cache)).
 
 Start a new OpenCode 2.1.2 session. `/design` and `@design` load the same skill.
 

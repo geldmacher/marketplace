@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { describeBackgroundDownload, inspectEngineCache, startBackgroundEngineDownload } from '../src/impeccable-engine.mjs';
 import { runBundledImpeccable } from '../src/impeccable-runtime.mjs';
 import { detectProjectConflicts, projectRootFromEvent, readHookActivation } from '../src/project-state.mjs';
 
@@ -34,7 +35,9 @@ export function evaluateCodexPluginHook({
   event = {},
   projectRoot,
   pluginRoot,
+  env = process.env,
   runtime = runBundledImpeccable,
+  backgroundDownload = startBackgroundEngineDownload,
 } = {}) {
   const root = path.resolve(projectRoot || projectRootFromEvent(event));
   const activation = readHookActivation(root);
@@ -51,9 +54,26 @@ export function evaluateCodexPluginHook({
 
   const resolvedPluginRoot = path.resolve(
     pluginRoot
-      || process.env.PLUGIN_ROOT
+      || env.PLUGIN_ROOT
       || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'),
   );
+  if (runtime === runBundledImpeccable) {
+    try {
+      const cache = inspectEngineCache(resolvedPluginRoot, { env });
+      if (cache.state === 'missing') {
+        const bg = backgroundDownload(resolvedPluginRoot, { env });
+        if (!bg.ready) {
+          return result(
+            contextPayload(event, describeBackgroundDownload(bg, 'edit retained')),
+            true,
+          );
+        }
+      }
+    } catch (error) {
+      return result(contextPayload(event, `Detector failed non-blocking; edit retained: ${error.message}`), true);
+    }
+  }
+
   const child = runtime({
     scriptId: 'codex-hook',
     host: 'codex',
@@ -61,6 +81,8 @@ export function evaluateCodexPluginHook({
     cwd: root,
     input: JSON.stringify(event),
     timeout: eventName(event) === 'Stop' ? 28000 : 4500,
+    allowDownload: false,
+    env,
     extraEnv: { IMPECCABLE_HOOK_HARNESS: 'codex' },
   });
 

@@ -8,6 +8,17 @@ Install and update Design from the [Geldmacher Marketplace](https://github.com/g
 
 Use the package key `cursor` for Grok Build (formerly Cursor) desktop, `codex` for Codex, and `opencode` for OpenCode 2.1.2. Design requires Node.js 22 or newer.
 
+### First-run engine download and local cache
+
+Plugin packages do not bundle all five cross-platform Impeccable binaries. On the first Impeccable engine invocation for a pinned version, Design requires HTTPS access to `github.com` (and its release asset CDN) to download only the active OS/architecture binary from the exact pinned GitHub release, verify its vendored SHA-256 checksum and byte size, and install it atomically outside the plugin directory:
+
+- Linux / POSIX: `$XDG_CACHE_HOME/geldmacher-design/impeccable-engine` (default `~/.cache/geldmacher-design/impeccable-engine`)
+- macOS: `~/Library/Caches/geldmacher-design/impeccable-engine` (or `$XDG_CACHE_HOME/geldmacher-design/impeccable-engine` when `XDG_CACHE_HOME` is set)
+- Windows: `%LOCALAPPDATA%\geldmacher-design\Cache\impeccable-engine` (fallback `%USERPROFILE%\AppData\Local\geldmacher-design\Cache\impeccable-engine`)
+- Custom cache directory: set `GELDMACHER_DESIGN_ENGINE_CACHE_DIR` to a writable absolute path (still strictly verified against the vendored SHA-256 pin).
+
+Subsequent runs for that pinned engine version execute from the local cache offline. When optional project hooks run against an empty cache, the hook allows the edit immediately and downloads the verified binary in the background so a slow first download never blocks or restarts on every edit. If a background download fails, the next edit is still allowed, reports the reason, and starts another attempt.
+
 ## Upgrading from older installs
 
 The Marketplace is the default source on Grok Build, Codex, and OpenCode. Older local copies and release installs are not removed automatically. On Windows, the paths below start at `%USERPROFILE%` instead of `~`.
@@ -55,7 +66,7 @@ Reload Grok Build, review changed hook permissions before granting trust, and st
 Run the following from the download directory. On macOS or Linux, replace the example version and editor in the archive name as needed:
 
 ```sh
-archive="geldmacher-design-cursor-v0.34.0.zip"
+archive="geldmacher-design-cursor-v0.35.0.zip"
 
 verify_release_file() {
   file="$1"
@@ -77,7 +88,7 @@ verify_release_file "provenance.json"
 On Windows PowerShell:
 
 ```powershell
-$archive = "geldmacher-design-cursor-v0.34.0.zip"
+$archive = "geldmacher-design-cursor-v0.35.0.zip"
 $files = @($archive, "provenance.json")
 $checksumLines = Get-Content -LiteralPath .\SHA256SUMS
 
@@ -207,7 +218,7 @@ Do not edit files, install packages or change host configuration.
 
 Successful online evidence includes an actual `search-motion-docs` call and a successful host resource read, such as a returned `motion://docs/...` resource. Example access needs its own successful `motion://examples/...` read. A search result or a resource URI alone does not establish that its contents were accessible. Tool names may carry a host-specific prefix.
 
-`/design status` in Grok Build or `$design status` in Codex reports the pinned Motion version and commit plus MCP configuration. `configuration: bundled` means the package declares the server; `availability: not-checked` is expected because status is offline. Neither installation nor status establishes a live connection. The host instructions above were checked against official Grok Build and OpenAI documentation on December 1, 2026; they are not a record of successful runtime checks in either host.
+`/design status` in Grok Build or `$design status` in Codex reports the pinned Motion version and commit plus MCP configuration. `configuration: bundled` means the package declares the server; `availability: not-checked` is expected because status does not probe the Motion MCP server. Neither installation nor status establishes a live connection. The host instructions above were checked against official Grok Build and OpenAI documentation on December 1, 2026; they are not a record of successful runtime checks in either host.
 
 ### If online Motion is unavailable
 
@@ -218,7 +229,7 @@ Successful online evidence includes an actual `search-motion-docs` call and a su
 | Connection fails or times out | Check whether the host can reach `https://mcp.motion.dev`; local guidance remains available. |
 | Search works but resources cannot be read | Ask the assistant to report the missing resource reader. Search references are not a substitute for having read the resource. |
 | An example requires a login, token or payment | Skip it and use accessible documentation or an original implementation. Do not switch to `/plus`. |
-| Status says `availability: not-checked` | Run the explicit connection check above; status deliberately performs no network request. |
+| Status says `availability: not-checked` | Run the explicit connection check above; status does not probe the Motion MCP server. |
 
 Motion continues with pinned local best practices when online tools are unavailable and reports the freshness limitation. Optional project hooks and the `checks` command do not enable this connection and are not required to use Motion.
 
