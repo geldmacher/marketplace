@@ -8,6 +8,10 @@ User installation is in the [README](../README.md). This page covers [release sy
 
 A completed sync writes [`releases.json`](../releases.json), [`.cursor-plugin/marketplace.json`](../.cursor-plugin/marketplace.json), and [`.agents/plugins/marketplace.json`](../.agents/plugins/marketplace.json), and publishes promoted packages under `grok-build/`, `codex/`, and `opencode/`. The README is maintained by hand.
 
+### Shared release installer
+
+The [installer templates and comparison tool](../release-installer/README.md) maintain the direct GitHub installation path across the four plugin repositories. The read-only [installer workflow](../.github/workflows/check-release-installers.yml) compares each plugin's main branch with the templates and its packaged scripts with the release commit in `releases.json`. This check runs independently of publication. Fix source drift in a plugin or template PR. For package drift, investigate the release and import before republishing.
+
 ### Marketplace releases
 
 All four stable release notifications start the same serialized workflow. It also checks for missed notifications every three hours and runs when the publisher or workflow changes on `main`. Pull requests run validation only. The sync job alone has repository contents write access.

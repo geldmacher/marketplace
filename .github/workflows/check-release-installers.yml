@@ -1,0 +1,41 @@
+name: Check release installers
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: [design, efficiency, security, workflow]
+    env:
+      PLUGIN: ${{ matrix.plugin }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: geldmacher/${{ matrix.plugin }}
+          ref: main
+          path: upstream
+          persist-credentials: false
+      - name: Compare the shared template with the plugin's main branch
+        run: python3 release-installer/vendor.py "$PLUGIN" upstream --check
+      - name: Compare each host with the released source commit
+        if: ${{ !cancelled() }}
+        run: |
+          commit=$(python3 -c 'import json, sys; print(json.load(open("releases.json"))[sys.argv[1]]["commit"])' "$PLUGIN")
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          git -C upstream fetch --no-tags --depth=1 origin "$commit"
+          python3 release-installer/vendor.py "$PLUGIN" upstream --check-packages

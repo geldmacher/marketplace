@@ -83,7 +83,14 @@ Security releases that declare Guard activation load it from the active Marketpl
 
 ## Manual installation and migration
 
-The source repositories provide verified release ZIPs and host instructions for manual installation and rollback.
+For a direct installation, update or rollback from a verified GitHub release ZIP, use the plugin's release skill from an installed copy or a source checkout. Preview the selected release first. The guides also cover manual installation.
+
+| Plugin | Release skill | Guide |
+|---|---|---|
+| Design | `design-install-release` | [Design installation](https://github.com/geldmacher/design/blob/main/docs/installation.md) |
+| Efficiency | `efficiency-install-release` | [Efficiency installation](https://github.com/geldmacher/efficiency/blob/main/docs/installation.md) |
+| Security | `security-install-release` | [Security installation](https://github.com/geldmacher/security/blob/main/docs/installation.md) |
+| Workflow | `install-release` | [Workflow installation](https://github.com/geldmacher/workflow/blob/main/docs/installation.md) |
 
 When switching to this catalog, verify that it offers the desired release, then disable or remove the corresponding old installation before enabling the new one. [Upgrading from older installs](#upgrading-from-older-installs) names the copies each host leaves behind. Check the source and version in a fresh session. Development deployments use the instructions in the source repositories.
 
