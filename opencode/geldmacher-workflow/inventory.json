@@ -30,12 +30,6 @@
     "name": "implement-work"
   },
   {
-    "autoinvoke": false,
-    "command": true,
-    "description": "Install, update, inspect, or roll back Workflow from its published GitHub releases when explicitly requested.",
-    "name": "install-release"
-  },
-  {
     "autoinvoke": true,
     "command": true,
     "description": "Save review-confirmed lessons when requested.",
@@ -82,5 +76,11 @@
     "command": true,
     "description": "Assess a task's prerequisites and check coverage, read-only.",
     "name": "workflow-doctor"
+  },
+  {
+    "autoinvoke": false,
+    "command": true,
+    "description": "Install, update, or inspect Workflow from its published GitHub releases when explicitly requested.",
+    "name": "workflow-install-release"
   }
 ]
