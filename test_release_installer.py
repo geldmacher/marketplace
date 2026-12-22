@@ -27,6 +27,9 @@ class InstallerTests(unittest.TestCase):
         (repo / "tests").mkdir()
         (repo / ".cursor-plugin").mkdir()
         (repo / ".cursor-plugin/plugin.json").write_text(json.dumps({"name": f"geldmacher-{plugin}"}))
+        (repo / "package.json").write_text(json.dumps({
+            "scripts": {"install:release": f"node skills/{skill}/scripts/install-release.mjs"}
+        }))
         return repo, scripts
 
     def execute(self, repo, *args, error=None):
@@ -39,13 +42,31 @@ class InstallerTests(unittest.TestCase):
             self.assertIn(error, result.stderr)
         return result.stderr
 
+    def test_only_explicit_same_repository_pairs_override_main(self):
+        def select(body, repo="geldmacher/marketplace", *, error=False):
+            event = self.root / "event.json"
+            pr = {"head": {"repo": {"full_name": repo}}, "body": body}
+            event.write_text(json.dumps({"pull_request": pr} if body is not None else {}))
+            result = subprocess.run([sys.executable, self.cli.with_name("source_ref.py"), event, "design"],
+                                    text=True, capture_output=True)
+            self.assertEqual(result.returncode == 0, not error, result.stderr)
+            return result.stdout.splitlines()
+
+        sha = "a" * 40
+        marker = f"<!-- installer-source design 45 {sha} -->"
+        default = ["ref=main", "expected="]
+        self.assertEqual(select(None), default)
+        self.assertEqual(select(marker, "someone/fork"), default)
+        self.assertEqual(select(marker.replace("design", "workflow")), default)
+        self.assertEqual(select(marker), ["ref=refs/pull/45/head", f"expected={sha}"])
+        for invalid in [marker.replace(sha, "main"), marker.replace("45", "../other"),
+                        marker.replace("design", "unknown"), marker + "\n" + marker]:
+            select(invalid, error=True)
+
     def test_round_trip_preserves_host_and_plugin_differences(self):
         for plugin in ("design", "efficiency", "security", "workflow"):
             with self.subTest(plugin=plugin):
                 repo, scripts = self.checkout(plugin)
-                bridge = scripts / "upgrade-from-schema1.mjs"
-                if plugin == "efficiency":
-                    bridge.write_bytes(b"owned by efficiency")
                 self.execute(repo, error="install-release.mjs")
                 self.assertFalse((scripts / "install-release.mjs").exists())
                 self.execute(repo, "--write")
@@ -55,11 +76,29 @@ class InstallerTests(unittest.TestCase):
                 self.assertIn(f'"geldmacher/{plugin}"', identity)
                 self.assertIn(f'"{scripts.parent.name}"', identity)
                 limit = 160 if plugin == "design" else 128
-                self.assertIn(f"maxExpanded = {limit} * 1024 * 1024", (scripts / "release-archive.mjs").read_text())
-                for file in (scripts / "release-format.mjs", repo / "tests/release-install.test.mjs"):
-                    self.assertEqual('"git diff --check"' in file.read_text(), plugin == "design")
-                if plugin == "efficiency":
-                    self.assertEqual(bridge.read_bytes(), b"owned by efficiency")
+                self.assertIn(f"MAX_EXPANDED_MIB = {limit};", identity)
+                gate = "commands" if plugin == "design" else "command"
+                self.assertIn(f'RELEASE_GATE_FORMAT = "{gate}"', identity)
+                for source in (ROOT / "release-installer/templates").iterdir():
+                    self.assertEqual(source.suffix, ".mjs")
+                    target = repo / "tests" if source.name.endswith(".test.mjs") else scripts
+                    self.assertEqual((target / source.name).read_bytes(), source.read_bytes())
+
+    def test_retired_commands_and_helpers_cannot_return(self):
+        repo, scripts = self.checkout("efficiency")
+        self.execute(repo, "--write")
+        for path in (scripts / "upgrade-from-schema1.mjs", repo / "scripts/install-release-from-repo.mjs",
+                     repo / ".agents/skills/install-new-release-from-repo/SKILL.md",
+                     repo / ".cursor/commands/install-new-release-from-repo.md",
+                     repo / "adapters/release-compat/install-release.mjs"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+            self.execute(repo, "--check", error="Unexpected installer entry")
+            path.unlink()
+            if path.name == "SKILL.md":
+                path.parent.rmdir()
+        (repo / "package.json").write_text('{"scripts":{"install:release":"node old.mjs"}}')
+        self.execute(repo, "--write", error="Expected install:release")
 
     def test_check_reports_all_changes_without_repairing_them(self):
         repo, scripts = self.checkout("security")
@@ -100,7 +139,10 @@ class InstallerTests(unittest.TestCase):
             return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
 
         git("init", "--quiet")
-        git("add", "skills")
+        adapter = repo / "adapters/release-compat/install-release.mjs"
+        adapter.parent.mkdir(parents=True)
+        adapter.write_bytes(b"released adapter")
+        git("add", "skills", "adapters")
         git("-c", "user.name=Test", "-c", "user.email=test@example.com",
             "commit", "--quiet", "--no-gpg-sign", "-m", "Released installer")
         record = {"repository": "geldmacher/efficiency", "commit": git("rev-parse", "HEAD")}
@@ -113,10 +155,17 @@ class InstallerTests(unittest.TestCase):
             directory = target / scripts.relative_to(repo)
             shutil.copytree(scripts, directory)
             packages.append(directory)
+            if host != "opencode":
+                redirect = target / "skills/install-new-release-from-repo/scripts/install-release.mjs"
+                redirect.parent.mkdir(parents=True)
+                shutil.copyfile(adapter, redirect)
         (scripts / "install-release.mjs").write_bytes(b"future source change")
         git("-c", "user.name=Test", "-c", "user.email=test@example.com",
             "commit", "--quiet", "--no-gpg-sign", "-am", "Prepare next version")
         self.execute(repo, "--check-packages")
+        redirect.write_bytes(b"wrong redirect")
+        self.execute(repo, "--check-packages", error="install-new-release-from-repo")
+        shutil.copyfile(adapter, redirect)
         for directory in packages:
             (directory / bridge.name).write_bytes(b"wrong version")
         error = self.execute(repo, "--check-packages", error=bridge.name)

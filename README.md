@@ -2,7 +2,7 @@
 
 Install Workflow, Design, Efficiency, and Security from a single source. The catalog distributes stable releases for Grok Build, Codex, and OpenCode.
 
-Installing from this marketplace gives one source for all hosts, verified stable releases, and an update path. The source repositories also publish release ZIPs for manual installation.
+Installing from this marketplace gives one source for all hosts, verified stable releases, and an update path. Use the [direct release installer](#direct-release-installer) only when explicitly choosing GitHub releases. If a Marketplace update fails, resolve that error before changing sources.
 
 | Plugin ID | What it does | Source |
 | --- | --- | --- |
@@ -81,9 +81,17 @@ Use a fresh session to check that the skills and commands load. The source follo
 
 Security releases that declare Guard activation load it from the active Marketplace package. No global instruction file is required.
 
-## Manual installation and migration
+## Direct release installer
 
-For a direct installation, update or rollback from a verified GitHub release ZIP, use the plugin's release skill from an installed copy or a source checkout. Preview the selected release first. The guides also cover manual installation.
+Each plugin has the same alternative for a first install, update or rollback. Use the release skill below or a trusted current checkout of that plugin with Node.js 22 or later. No installed copy is required. This example uses Codex and a new download directory.
+
+```sh
+npm run install:release -- --host codex --download-dir ./release
+npm run install:release -- --host codex --release-dir ./release --dry-run
+npm run install:release -- --host codex --release-dir ./release --archive-sha256 "$archive_sha256"
+```
+
+Before the final command, check the source, version and destination. Set `archive_sha256` to the preview's exact hash. For Grok Build use `cursor`, for OpenCode use `opencode`. If the preview requires `--confirm-local-source`, check the host and disable the competing copy first. For rollback use the older release files together, preview again and add `--replace-existing` only after approving that replacement. See the plugin guide for details.
 
 | Plugin | Release skill | Guide |
 |---|---|---|
@@ -100,28 +108,15 @@ The Marketplace is the default source for Grok Build, Codex, and OpenCode. Older
 
 ### Grok Build
 
-Check **Customize** and keep only the Marketplace copy active. Remove any copy under `~/.cursor/plugins/local/geldmacher-*`.
-
-If only `.geldmacher-efficiency.release` is left there, delete that folder before you use the Efficiency release installer. Workflow, Design, and Security keep the same kind of evidence folder under `~/.cursor/plugins/local/`: `.geldmacher-workflow.release`, `.geldmacher-design.release`, and `.geldmacher-security.release`. Delete a leftover evidence folder before using that plugin's release installer. Leaving it makes the installer stop with "Release evidence exists without its installation; inspect interrupted state before retrying".
+Check **Customize** before enabling a second source. Disable the unwanted copy first. Local copies live under `~/.cursor/plugins/local/geldmacher-*`. Preserve local changes and the matching `.geldmacher-*.release` evidence until the transition is verified. Reload the desktop app and confirm a single source.
 
 ### Codex
 
-```sh
-codex plugin list
-```
-
-If the same plugin also shows up as a personal entry, remove that entry. Optionally delete the old `~/.codex/plugins/geldmacher-*` folders.
+Use `codex plugin list --json` to check for a personal entry or another active catalog. Disable or remove only the conflicting entry for the selected plugin before adding its new source. Leave host caches and unrelated registrations alone. Verify the source, version and skills in a new task.
 
 ### OpenCode
 
-Replace `<plugin-id>` with an ID from the table.
-
-```sh
-opencode plugin update 'github:geldmacher/marketplace#main::path:opencode/<plugin-id>'
-opencode plugin list
-```
-
-In `opencode.json`, `skills` should not list any `~/.config/opencode/geldmacher-*/skills` paths. Remove a leftover `~/.config/opencode/commands/install-new-release-from-repo.md`. That name is the older Efficiency and Security command. Leave the current command files in that directory: `install-release.md` (Workflow), `design-install-release.md`, `efficiency-install-release.md`, and `security-install-release.md`.
+Run `opencode plugin list` and inspect `opencode.json` and `opencode.jsonc`. Before switching to the Marketplace, unregister only the selected local skills path and its owned commands. Before a direct installation, remove the selected Marketplace registration. Stop if ownership is unclear. Preserve unrelated commands, skill paths and settings. Verify the active source in a fresh session.
 
 ## Troubleshooting
 

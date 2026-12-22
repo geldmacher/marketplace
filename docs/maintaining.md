@@ -10,7 +10,7 @@ A completed sync writes [`releases.json`](../releases.json), [`.cursor-plugin/ma
 
 ### Shared release installer
 
-The [installer templates and comparison tool](../release-installer/README.md) maintain the direct GitHub installation path across the four plugin repositories. The read-only [installer workflow](../.github/workflows/check-release-installers.yml) compares each plugin's main branch with the templates and its packaged scripts with the release commit in `releases.json`. This check runs independently of publication. Fix source drift in a plugin or template PR. For package drift, investigate the release and import before republishing.
+The [installer templates and comparison tool](../release-installer/README.md) maintain the direct GitHub installation path across the four plugin repositories. The read-only [installer workflow](../.github/workflows/check-release-installers.yml) compares each plugin's main branch (or a [paired PR head](../release-installer/README.md#coordinate-a-template-change) during review) with the templates and its packaged scripts with the release commit in `releases.json`. This check runs independently of publication. Fix source drift in a plugin or template PR. For package drift, investigate the release and import before republishing.
 
 ### Marketplace releases
 

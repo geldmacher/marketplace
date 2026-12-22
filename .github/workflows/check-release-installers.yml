@@ -2,6 +2,7 @@ name: Check release installers
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   push:
     branches: [main]
   schedule:
@@ -24,14 +25,26 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - name: Choose main or a coordinated pull request
+        id: source
+        run: python3 release-installer/source_ref.py "$GITHUB_EVENT_PATH" "$PLUGIN" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: geldmacher/${{ matrix.plugin }}
-          ref: main
+          ref: ${{ steps.source.outputs.ref }}
           path: upstream
           persist-credentials: false
-      - name: Compare the shared template with the plugin's main branch
-        run: python3 release-installer/vendor.py "$PLUGIN" upstream --check
+      - name: Check the exact source revision and shared files
+        env:
+          EXPECTED: ${{ steps.source.outputs.expected }}
+        run: |
+          actual=$(git -C upstream rev-parse HEAD)
+          echo "$PLUGIN source $actual"
+          if [[ -n "$EXPECTED" && "$actual" != "$EXPECTED" ]]; then
+            echo "Plugin PR head changed. Review it and update the Marketplace PR description."
+            exit 1
+          fi
+          python3 release-installer/vendor.py "$PLUGIN" upstream --check
       - name: Compare each host with the released source commit
         if: ${{ !cancelled() }}
         run: |

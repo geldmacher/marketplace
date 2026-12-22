@@ -14,21 +14,15 @@ SKILLS = {
 }
 TEST = Path("tests/release-install.test.mjs")
 MODULES = ("codex-install.mjs", "install-release.mjs", "opencode-config.mjs",
-           "release-archive.mjs.in", "release-format.mjs.in")
-
-
-def render(name, plugin):
-    data = (HERE / "templates" / name).read_bytes()
-    if not name.endswith(".in"):
-        return data
-    # Each variant file has exactly one small Design-specific section.
-    markers = (b"{{design}}\n", b"{{default}}\n", b"{{end}}\n")
-    if any(data.count(marker) != 1 for marker in markers):
-        raise ValueError(f"Invalid variant markers in {name}")
-    before, variants = data.split(markers[0])
-    design, rest = variants.split(markers[1])
-    default, after = rest.split(markers[2])
-    return before + (design if plugin == "design" else default) + after
+           "release-archive.mjs", "release-format.mjs")
+OBSOLETE = (
+    "scripts/install-release-from-repo.mjs",
+    ".agents/skills/install-new-release-from-repo",
+    ".cursor/commands/install-new-release-from-repo.md",
+    "adapters/release-compat/install-release.mjs",
+    "skills/install-new-release-from-repo",
+    "commands/install-new-release-from-repo.md",
+)
 
 
 def scripts(plugin):
@@ -37,13 +31,20 @@ def scripts(plugin):
 
 def template(plugin):
     folder = scripts(plugin)
-    files = {folder / name.removesuffix(".in"): render(name, plugin) for name in MODULES}
+    files = {folder / name: (HERE / "templates" / name).read_bytes() for name in MODULES}
+    # Design v0.34.0 exceeds 128 MiB and ships host-native agent definitions.
+    # Installed release readers also require their original receipt field.
+    design = plugin == "design"
+    gate = "commands" if design else "command"
     files[folder / "plugin.mjs"] = (
         f'export const PLUGIN_NAME = "geldmacher-{plugin}";\n'
         f'export const EXPECTED_REPOSITORY = "geldmacher/{plugin}";\n'
         f'export const RELEASE_SKILL = "{SKILLS[plugin]}";\n'
+        f'export const MAX_EXPANDED_MIB = {160 if design else 128};\n'
+        f'export const RELEASE_GATE_FORMAT = "{gate}";\n'
+        f'export const ALLOW_HOST_AGENTS = {json.dumps(design)};\n'
     ).encode()
-    files[TEST] = render(TEST.name + ".in", plugin)
+    files[TEST] = (HERE / "templates" / TEST.name).read_bytes()
     return files
 
 
@@ -67,12 +68,9 @@ def differences(root, expected):
     return changes
 
 
-def check_inventory(root, plugin, expected, *, source=False):
+def check_inventory(root, plugin, expected):
     folder = scripts(plugin)
     allowed = {p.name for p in expected if p.parent == folder}
-    if source and plugin == "efficiency":
-        # Owned by Efficiency, outside the shared installer.
-        allowed.add("upgrade-from-schema1.mjs")
     for path in (root / folder).iterdir():
         if path.name not in allowed or path.is_symlink() or not path.is_file():
             raise ValueError(f"Unexpected installer entry: {path}")
@@ -84,7 +82,17 @@ def vendor(repository, plugin, *, write=False):
         raise ValueError(f"Expected a geldmacher-{plugin} checkout at {repository}")
     expected = template(plugin)
     changes = differences(repository, expected)
-    check_inventory(repository, plugin, expected, source=True)
+    check_inventory(repository, plugin, expected)
+    package = json.loads(regular_path(repository, Path("package.json")).read_bytes())
+    command = f"node {scripts(plugin).as_posix()}/install-release.mjs"
+    if package["scripts"].get("install:release") != command:
+        raise ValueError(f"Expected install:release to run {command}")
+    for obsolete in OBSOLETE:
+        path = repository
+        for part in Path(obsolete).parts:
+            path /= part
+            if path.is_symlink() or (path == repository / obsolete and path.exists()):
+                raise ValueError(f"Unexpected installer entry: {path}")
     if write:
         # Validate all destinations before replacing any file.
         for path in changes:
@@ -118,6 +126,13 @@ def check_packages(root, repository, plugin):
     if folder / "install-release.mjs" not in expected:
         raise ValueError(f"No installer for {plugin} at {commit}")
 
+    # Earlier Codex and Grok Build packages included one additional redirect.
+    # It is valid only when the exact released commit supplies that adapter.
+    adapter = "adapters/release-compat/install-release.mjs"
+    redirect = Path("skills/install-new-release-from-repo/scripts/install-release.mjs")
+    legacy = git("ls-tree", "-z", commit, "--", adapter)
+    if legacy and not legacy.startswith((b"100644 blob ", b"100755 blob ")):
+        raise ValueError(f"Unexpected released installer entry: {adapter}")
     changes = {}
     for host in ("codex", "grok-build", "opencode"):
         package = root / host / f"geldmacher-{plugin}"
@@ -125,6 +140,11 @@ def check_packages(root, repository, plugin):
             package /= "bundle"
         changes.update(differences(package, expected))
         check_inventory(package, plugin, expected)
+        path = regular_path(package, redirect)
+        if legacy and host != "opencode":
+            changes.update(differences(package, {redirect: git("show", f"{commit}:{adapter}")}))
+        elif path.exists():
+            raise ValueError(f"Unexpected installer entry: {path}")
     return changes
 
 
