@@ -35,6 +35,35 @@ class PublisherTests(unittest.TestCase):
         synchronize(self.root, make_release)
         self.data = (self.root / INDEX).read_bytes()
 
+    def test_dispatch_preserves_existing_packages_and_stops_unverifiable_recovery(self):
+        records = json.loads(self.data)
+        for record in records.values():
+            record.pop("provenance_schema")
+        (self.root / INDEX).write_bytes(json_bytes(records))
+        updated = "workflow"
+        def releases(repo):
+            return [release("v1.1.0")] if repo.endswith("/" + updated) else []
+
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch"), \
+                patch.object(pub, "releases", releases), patch.object(pub, "publish"), \
+                patch.object(pub, "fetch_release", side_effect=make_release) as fetch, \
+                patch.object(pub, "commit_catalog", return_value=True):
+            pub.run(self.root)
+        self.assertEqual([call.args[0] for call in fetch.call_args_list], [updated])
+        mixed = json.loads((self.root / INDEX).read_bytes())
+        self.assertEqual(mixed[updated]["provenance_schema"], 3)
+        for name in set(records) - {updated}:
+            self.assertEqual(mixed[name], records[name])
+
+        def fetch_mixed(name, path, tag):
+            return make_release(name, path, tag, schema=3 if name == updated else 2)
+
+        with patch.object(pub, "fetch_release", fetch_mixed), patch.object(pub, "gh") as cli:
+            with self.assertRaisesRegex(InvalidRelease, "provenance identity"):
+                pub.verify_existing_snapshot(self.root, mixed)
+            cli.assert_not_called()
+        self.assertEqual(json.loads((self.root / INDEX).read_bytes()), mixed)
+
     def test_stable_backlog_is_sorted_and_deduplicated(self):
         items = [release(t) for t in ("v1.0.10", "v1.0.2", "v1.0.2", "v1.0.0", "v0.9.4", "v1.1.0-beta")]
         items.extend([release("v1.0.3", draft=True), release("v1.0.4", prerelease=True)])

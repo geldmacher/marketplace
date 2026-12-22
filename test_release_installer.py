@@ -21,7 +21,7 @@ class InstallerTests(unittest.TestCase):
 
     def checkout(self, plugin):
         repo = self.root / plugin
-        skill = "install-release" if plugin == "workflow" else f"{plugin}-install-release"
+        skill = f"{plugin}-install-release"
         scripts = repo / "skills" / skill / "scripts"
         scripts.mkdir(parents=True)
         (repo / "tests").mkdir()
@@ -75,10 +75,10 @@ class InstallerTests(unittest.TestCase):
                 self.assertIn(f'"geldmacher-{plugin}"', identity)
                 self.assertIn(f'"geldmacher/{plugin}"', identity)
                 self.assertIn(f'"{scripts.parent.name}"', identity)
-                limit = 160 if plugin == "design" else 128
-                self.assertIn(f"MAX_EXPANDED_MIB = {limit};", identity)
-                gate = "commands" if plugin == "design" else "command"
-                self.assertIn(f'RELEASE_GATE_FORMAT = "{gate}"', identity)
+                self.assertNotIn("MAX_EXPANDED_MIB", identity)
+                self.assertNotIn("RELEASE_GATE_FORMAT", identity)
+                self.assertIn(f'ALLOW_HOST_AGENTS = {json.dumps(plugin == "design")}', identity)
+                self.assertIn("128 * 1024 * 1024", (scripts / "release-archive.mjs").read_text())
                 for source in (ROOT / "release-installer/templates").iterdir():
                     self.assertEqual(source.suffix, ".mjs")
                     target = repo / "tests" if source.name.endswith(".test.mjs") else scripts
@@ -158,6 +158,67 @@ class InstallerTests(unittest.TestCase):
         self.execute(repo, "--write", error="Unexpected symlink")
         self.assertEqual(manifest.read_bytes(), original)
         self.assertEqual(list(scripts.iterdir()), [])
+
+    def test_released_skill_name_comes_from_the_tagged_source_only(self):
+        repo, scripts = self.checkout("workflow")
+        self.execute(repo, "--write")
+        old = repo / "skills/install-release/scripts"
+        old.parent.mkdir()
+        shutil.copytree(scripts, old)
+        self.execute(repo, "--check", error="Unexpected installer entry")
+        subprocess.run(["git", "init", "--quiet"], cwd=repo, check=True)
+        subprocess.run(["git", "add", "skills/install-release"], cwd=repo, check=True)
+        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.com",
+                        "commit", "--quiet", "--no-gpg-sign", "-m", "Released source"], cwd=repo, check=True)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+        (self.root / "releases.json").write_text(json.dumps({
+            "workflow": {"repository": "geldmacher/workflow", "commit": commit}
+        }))
+        for host in ("codex", "grok-build", "opencode"):
+            package = self.root / host / "geldmacher-workflow"
+            if host == "opencode":
+                package /= "bundle"
+            shutil.copytree(old, package / old.relative_to(repo))
+        shutil.rmtree(old.parent)
+        self.execute(repo, "--check")
+        self.execute(repo, "--check-packages")
+        catalog = self.root / "releases.json"
+        previous = catalog.read_bytes()
+        new = json.loads(previous)
+        new["workflow"]["provenance_schema"] = 3
+        catalog.write_text(json.dumps(new))
+        self.execute(repo, "--check-packages", error="Unexpected released installer path")
+        catalog.write_bytes(previous)
+        shutil.copytree(scripts, package / scripts.relative_to(repo))
+        self.execute(repo, "--check-packages", error="Unexpected installer entry")
+
+    def test_current_packages_require_one_skill_and_the_opencode_command(self):
+        repo, scripts = self.checkout("workflow")
+        self.execute(repo, "--write")
+        skill = scripts.parent.name
+        subprocess.run(["git", "init", "--quiet"], cwd=repo, check=True)
+        subprocess.run(["git", "add", "skills"], cwd=repo, check=True)
+        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.com",
+                        "commit", "--quiet", "--no-gpg-sign", "-m", "New installer"], cwd=repo, check=True)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+        (self.root / "releases.json").write_text(json.dumps({
+            "workflow": {"repository": "geldmacher/workflow", "commit": commit, "provenance_schema": 3}
+        }))
+        for host in ("codex", "grok-build", "opencode"):
+            package = self.root / host / "geldmacher-workflow"
+            if host == "opencode":
+                package /= "bundle"
+            shutil.copytree(scripts, package / scripts.relative_to(repo))
+            doc = package / "skills" / skill / "SKILL.md"
+            doc.write_text(f"---\nname: {skill}\n---\n")
+        command = package / "commands" / f"{skill}.md"
+        command.parent.mkdir()
+        command.write_text(f"Load the `{skill}` skill.")
+        self.execute(repo, "--check-packages")
+        command.write_text("Load the `install-release` skill.")
+        self.execute(repo, "--check-packages", error="Unexpected release command")
+        doc.write_text("name: install-release")
+        self.execute(repo, "--check-packages", error="Unexpected release skill name")
 
     def test_package_checks_follow_the_release_commit_even_when_main_moves(self):
         repo, scripts = self.checkout("efficiency")

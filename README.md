@@ -83,7 +83,7 @@ Security releases that declare Guard activation load it from the active Marketpl
 
 ## Direct release installer
 
-Each plugin has the same alternative for a first install, update or rollback. Use the release skill below or a trusted current checkout of that plugin with Node.js 22 or later. No installed copy is required. This example uses Codex and a new download directory.
+Starting with the first schema 3 release of each plugin, direct installs and forward updates follow the same steps. Confirm the new release is available before changing sources. Use the release skill below or a trusted current checkout of that plugin with Node.js 22 or later. No installed copy is required. This example uses Codex and a new download directory.
 
 ```sh
 npm run install:release -- --host codex --download-dir ./release
@@ -91,20 +91,20 @@ npm run install:release -- --host codex --release-dir ./release --dry-run
 npm run install:release -- --host codex --release-dir ./release --archive-sha256 "$archive_sha256"
 ```
 
-Before the final command, check the source, version and destination. Set `archive_sha256` to the preview's exact hash. For Grok Build use `cursor`, for OpenCode use `opencode`. If the preview requires `--confirm-local-source`, disable the competing copy in Grok Build or verify its removal in Codex Plugins Directory. For rollback use the older release files together, preview again and add `--replace-existing` only after approving that replacement. See the plugin guide for details.
+Before the final command, check the source, version and destination. Set `archive_sha256` to the preview's exact hash. For Grok Build use `cursor`, for OpenCode use `opencode`. If the preview requires `--confirm-local-source`, disable the competing copy in Grok Build or verify its removal in Codex Plugins Directory. A previous direct installation requires a one-time clean reinstall. See the plugin guide for details.
 
 | Plugin | Release skill | Guide |
 |---|---|---|
 | Design | `design-install-release` | [Design installation](https://github.com/geldmacher/design/blob/main/docs/installation.md) |
 | Efficiency | `efficiency-install-release` | [Efficiency installation](https://github.com/geldmacher/efficiency/blob/main/docs/installation.md) |
 | Security | `security-install-release` | [Security installation](https://github.com/geldmacher/security/blob/main/docs/installation.md) |
-| Workflow | `install-release` | [Workflow installation](https://github.com/geldmacher/workflow/blob/main/docs/installation.md) |
+| Workflow | `workflow-install-release` | [Workflow installation](https://github.com/geldmacher/workflow/blob/main/docs/installation.md) |
 
 When switching to this catalog, verify that it offers the desired release, then disable or remove the corresponding old installation before enabling the new one. [Upgrading from older installs](#upgrading-from-older-installs) names the copies each host leaves behind. Check the source and version in a fresh session. Development deployments use the instructions in the source repositories.
 
 ## Upgrading from older installs
 
-The Marketplace is the default source for Grok Build, Codex, and OpenCode. Older local copies and release installs are not removed automatically. After the cleanup for your host, start a fresh session and check the source and version.
+The Marketplace is the default source for Grok Build, Codex, and OpenCode. Existing Marketplace users can update normally. For a previous direct installation, identify the active copy and save your changes. After unregistering it, move its plugin directory and sibling `.geldmacher-<plugin>.release` out of the load path. Stop if ownership is unclear. Follow the relevant release notes before installing once from the chosen source. After the cleanup for your host, start a fresh session and check the source and version.
 
 ### Grok Build
 
@@ -112,11 +112,11 @@ Check **Customize** before enabling a second source. Disable the unwanted copy f
 
 ### Codex
 
-Use `codex plugin list --json` to check for a personal entry or another active catalog. Remove only the conflicting entry with `codex plugin remove <plugin>@<marketplace>` before adding its new source. Disabling it leaves the registration in place. Confirm that the old ID is absent from the installed list. Leave host caches and unrelated registrations alone. Verify the source, version and skills in a new task.
+Use `codex plugin list --json` to check for a personal entry or another active catalog. Remove only the conflicting entry with `codex plugin remove <plugin>@<marketplace>` before adding its new source. Disabling it leaves the registration in place. Confirm that the old ID is absent from the installed list. For a local source, remove just its entry in `~/.agents/plugins/marketplace.json` and move its folder under `~/.codex/plugins/` as described above. Leave host caches and unrelated registrations alone. Verify the source, version and skills in a new task.
 
 ### OpenCode
 
-Run `opencode plugin list` and inspect `opencode.json` and `opencode.jsonc`. Before switching to the Marketplace, unregister only the selected local skills path and its owned commands. Before a direct installation, remove the selected Marketplace registration. Stop if ownership is unclear. Preserve unrelated commands, skill paths and settings. Verify the active source in a fresh session.
+Run `opencode plugin list` and inspect `opencode.json` and `opencode.jsonc`. Before switching to the Marketplace, unregister only the selected local skills path and its owned commands. Before a direct installation, remove the selected Marketplace registration. Stop if ownership is unclear. Leave JSONC, unrelated commands, skill paths and settings untouched. Verify the active source in a fresh session.
 
 ## Troubleshooting
 

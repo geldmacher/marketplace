@@ -7,12 +7,7 @@ import subprocess
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SKILLS = {
-    "design": "design-install-release",
-    "efficiency": "efficiency-install-release",
-    "security": "security-install-release",
-    "workflow": "install-release",
-}
+SKILLS = {plugin: f"{plugin}-install-release" for plugin in ("design", "efficiency", "security", "workflow")}
 TEST = Path("tests/release-install.test.mjs")
 MODULES = ("codex-install.mjs", "install-release.mjs", "opencode-config.mjs",
            "release-archive.mjs", "release-format.mjs")
@@ -33,16 +28,11 @@ def scripts(plugin):
 def template(plugin):
     folder = scripts(plugin)
     files = {folder / name: (HERE / "templates" / name).read_bytes() for name in MODULES}
-    # Design v0.34.0 exceeds 128 MiB and ships host-native agent definitions.
-    # Installed release readers also require their original receipt field.
     design = plugin == "design"
-    gate = "commands" if design else "command"
     files[folder / "plugin.mjs"] = (
         f'export const PLUGIN_NAME = "geldmacher-{plugin}";\n'
         f'export const EXPECTED_REPOSITORY = "geldmacher/{plugin}";\n'
         f'export const RELEASE_SKILL = "{SKILLS[plugin]}";\n'
-        f'export const MAX_EXPANDED_MIB = {160 if design else 128};\n'
-        f'export const RELEASE_GATE_FORMAT = "{gate}";\n'
         f'export const ALLOW_HOST_AGENTS = {json.dumps(design)};\n'
     ).encode()
     files[TEST] = (HERE / "templates" / TEST.name).read_bytes()
@@ -74,8 +64,7 @@ INSTALLER_NAME = re.compile(r"(?:install|upgrade)[\w.:-]*release|release[\w.:-]*
 INSTALLER_CALL = re.compile(rb"install-release\.mjs|install:release\b", re.I)
 
 
-def check_entrypoints(root, plugin, *, package=False, redirect=None):
-    skill = SKILLS[plugin]
+def check_entrypoints(root, skill, *, package=False, redirect=None):
     allowed = {
         Path("skills") / skill / "SKILL.md",
         Path("skills") / skill / "agents/openai.yaml",
@@ -94,7 +83,7 @@ def check_entrypoints(root, plugin, *, package=False, redirect=None):
         base = Path(directory).relative_to(root)
         if base == Path("."):
             folders[:] = [f for f in folders if f not in {".git", ".build", "node_modules", ".tests", "tests"}]
-        if base == scripts(plugin):
+        if base == Path("skills") / skill / "scripts":
             # Checked separately against the template or the exact published Git tree.
             folders.clear()
             continue
@@ -111,8 +100,7 @@ def check_entrypoints(root, plugin, *, package=False, redirect=None):
                     raise ValueError(f"Unexpected installer entry: {path}")
 
 
-def check_inventory(root, plugin, expected):
-    folder = scripts(plugin)
+def check_inventory(root, folder, expected):
     allowed = {p.name for p in expected if p.parent == folder}
     for path in (root / folder).iterdir():
         if path.name not in allowed or path.is_symlink() or not path.is_file():
@@ -125,7 +113,7 @@ def vendor(repository, plugin, *, write=False):
         raise ValueError(f"Expected a geldmacher-{plugin} checkout at {repository}")
     expected = template(plugin)
     changes = differences(repository, expected)
-    check_inventory(repository, plugin, expected)
+    check_inventory(repository, scripts(plugin), expected)
     package = json.loads(regular_path(repository, Path("package.json")).read_bytes())
     command = f"node {scripts(plugin).as_posix()}/install-release.mjs"
     if package["scripts"].get("install:release") != command:
@@ -133,7 +121,7 @@ def vendor(repository, plugin, *, write=False):
     for name, value in package["scripts"].items():
         if name != "install:release" and (INSTALLER_NAME.search(name) or INSTALLER_NAME.search(value)):
             raise ValueError(f"Unexpected installer entry: package.json scripts.{name}")
-    check_entrypoints(repository, plugin)
+    check_entrypoints(repository, SKILLS[plugin])
     for obsolete in OBSOLETE:
         path = repository
         for part in Path(obsolete).parts:
@@ -161,7 +149,15 @@ def check_packages(root, repository, plugin):
     def git(*args):
         return subprocess.check_output(["git", "-C", repository, *args])
 
-    folder = scripts(plugin)
+    paths = git("ls-tree", "-r", "-z", "--name-only", commit, "--", "skills").split(b"\0")
+    installers = [Path(p.decode()) for p in paths if re.fullmatch(rb"skills/[^/]+/scripts/install-release\.mjs", p)]
+    if len(installers) != 1:
+        raise ValueError(f"Expected exactly one released installer for {plugin} at {commit}")
+    folder = installers[0].parent
+    skill = folder.parent.name
+    current_format = record.get("provenance_schema") == 3
+    if current_format and folder != scripts(plugin):
+        raise ValueError(f"Unexpected released installer path: {folder}")
     entries = git("ls-tree", "-z", f"{commit}:{folder.as_posix()}").split(b"\0")
     expected = {}
     for entry in filter(None, entries):
@@ -178,6 +174,8 @@ def check_packages(root, repository, plugin):
     adapter = "adapters/release-compat/install-release.mjs"
     redirect = Path("skills/install-new-release-from-repo/scripts/install-release.mjs")
     legacy = git("ls-tree", "-z", commit, "--", adapter)
+    if legacy and current_format:
+        raise ValueError(f"Unexpected released installer entry: {adapter}")
     if legacy and not legacy.startswith((b"100644 blob ", b"100755 blob ")):
         raise ValueError(f"Unexpected released installer entry: {adapter}")
     changes = {}
@@ -185,11 +183,19 @@ def check_packages(root, repository, plugin):
         package = root / host / f"geldmacher-{plugin}"
         if host == "opencode":
             package /= "bundle"
+        if current_format:
+            skill_doc = regular_path(package, folder.parent / "SKILL.md")
+            if not re.search(rf"^name: {re.escape(skill)}$", skill_doc.read_text(), re.MULTILINE):
+                raise ValueError(f"Unexpected release skill name: {skill_doc}")
+            if host == "opencode":
+                command = regular_path(package, Path("commands") / f"{skill}.md")
+                if f"`{skill}`" not in command.read_text():
+                    raise ValueError(f"Unexpected release command: {command}")
         changes.update(differences(package, expected))
-        check_inventory(package, plugin, expected)
+        check_inventory(package, folder, expected)
         path = regular_path(package, redirect)
         released_redirect = redirect if legacy and host != "opencode" else None
-        check_entrypoints(package, plugin, package=True, redirect=released_redirect)
+        check_entrypoints(package, skill, package=True, redirect=released_redirect)
         if released_redirect:
             changes.update(differences(package, {redirect: git("show", f"{commit}:{adapter}")}))
         elif path.exists():

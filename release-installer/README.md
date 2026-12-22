@@ -19,9 +19,9 @@ To update a plugin, review any local edits first. Replace `--check` with `--writ
 
 The five modules and one regression test in [templates](templates/) are copied verbatim. Only `plugin.mjs` varies. [vendor.py](vendor.py) supplies identity, release skill name and trusted package constraints. The source check also rejects installer aliases, npm lifecycle hooks on `install:release`, unexpected helpers, and a redirected `npm run install:release`. Both checks inspect installer names and direct calls from other scripts, commands and skills. These static checks do not execute upstream code or interpret dynamically constructed commands. Remove obsolete files explicitly before writing. The tool never deletes them.
 
-- Design v0.34.0 expands to 131.83 MiB on each host. Its 160 MiB limit permits rollback. Other plugins retain 128 MiB. Design also packages agent files for Codex and OpenCode.
-- All four publishers require `npm run release-check` and `git diff --check`. Installed Design readers require `commands`. The other three require `command` and attest only to the named npm check. Changing the field breaks updates from existing releases.
-- New releases use schema 2. A current installer can verify retained schema 1 evidence and published sidecars. No migration helper is distributed. Users of an incompatible installed reader use the regular installer from a trusted current checkout.
+- All four plugins use `<plugin>-install-release`, a 128 MiB expanded archive limit and schema 3 provenance. The ordered `release_gate.commands` are `npm run release-check` and `git diff --check`. Only Design includes agent files for Codex and OpenCode.
+- Direct updates require a matching source tree and complete evidence from this format. Earlier installations require a one-time clean reinstall as described in the plugin release notes. The installer refuses downgrades.
+- Deploy the schema 3 Marketplace importer before publishing any plugin with the new format. The existing catalog remains available during the transition.
 
 ## Coordinate a template change
 
@@ -37,7 +37,7 @@ The workflow checks out the corresponding `refs/pull/<number>/head` from the fix
 
 The [read-only workflow](../.github/workflows/check-release-installers.yml) compares the selected plugin source to the templates on pull requests, pushes to Marketplace `main`, daily and on manual runs. A source change can therefore appear before the plugin ships. Coordinate the corresponding template and plugin reviews.
 
-The second check reads the plugin commit recorded in [releases.json](../releases.json) directly from its Git objects. It compares all files in the release skill's `scripts/` directory, including any previously released helper, with the three host packages. It permits a historical redirect only at its published script path when the released adapter matches. Reintroducing the retired skill or a command alongside it fails the check. This keeps unreleased source changes out of the package comparison. The check never switches branches, executes upstream code or rewrites packages.
+The second check reads the plugin commit recorded in [releases.json](../releases.json) directly from its Git objects. It discovers the single installer path in that tree and compares all files in the release skill's `scripts/` directory, including any previously released helper, with the three host packages. It permits a historical redirect only at its published script path when the released adapter matches. Reintroducing the retired skill or a command alongside it fails the check. This keeps unreleased source changes out of the package comparison. The check never switches branches, executes upstream code or rewrites packages.
 
 For example, with the recorded Design commit available in your local clone, run
 
