@@ -14,6 +14,11 @@ A completed sync writes [`releases.json`](../releases.json), [`.cursor-plugin/ma
 
 The [installer templates and comparison tool](../release-installer/README.md) maintain the direct GitHub installation path across the four plugin repositories. The read-only [installer workflow](../.github/workflows/check-release-installers.yml) compares each plugin's main branch (or a [paired PR head](../release-installer/README.md#coordinate-a-template-change) during review) with the templates and its packaged scripts with the release commit in `releases.json`. This check runs independently of publication. Fix source drift in a plugin or template PR. For package drift, investigate the release and import before republishing.
 
+When reviewing installer changes across the four plugins, check the affected behavior in the [plugin tests](../release-installer/templates/release-install.test.mjs) and [Marketplace import tests](../test_sync_marketplace.py).
+
+- **Release integrity.** Verify that the publisher, direct installer and importer agree on the [content digest](../release-installer/README.md#shared-files-and-release-compatibility) across locales. Keep a fixed expected digest for paths with mixed case, non-ASCII names and executable files. Both installation paths must reject a false content digest even when the receipt and archive checksums are consistent.
+- **Shared files.** Before replacing or removing an OpenCode command, compare its bytes with the same command in the installed plugin. Test a local edit that leaves the generated header intact. The update must stop and uninstall must preserve the edit. For shared JSON, change only this plugin's entries. Check that unrelated entries, file permissions and concurrent edits survive writes and recovery after a failed registration.
+
 ### Marketplace releases
 
 All four stable release notifications start the same serialized workflow. It also checks for missed notifications every three hours and runs when the publisher or workflow changes on `main`. Pull requests run validation only. The sync job alone has repository contents write access.
