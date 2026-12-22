@@ -1,5 +1,5 @@
 ---
-description: "Install, update, inspect, or roll back Efficiency from its published GitHub releases when explicitly requested."
+description: "Install, update, or inspect Efficiency from its published GitHub releases when explicitly requested."
 ---
 
 <!-- geldmacher-efficiency:opencode-command -->
