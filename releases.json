@@ -19,21 +19,21 @@
     }
   },
   "efficiency": {
-    "commit": "463456af2e1ac728d7217ccc6b5f691b9930ed2e",
+    "commit": "531d40391b10123c8c81c37d170d223e19a39da7",
     "repository": "geldmacher/efficiency",
-    "tag": "v6.2.1",
+    "tag": "v6.2.2",
     "targets": {
       "codex": {
-        "archive": "geldmacher-efficiency-codex-v6.2.1.zip",
-        "sha256": "7b38416a6e01f8b1e236c0396d53b93c28e318258d45a491da65c5a7c3541bbc"
+        "archive": "geldmacher-efficiency-codex-v6.2.2.zip",
+        "sha256": "12f6f0a31c3cf3ef928fe631e514f48e8c8262aec28b163fe64c9375802ba543"
       },
       "grok-build": {
-        "archive": "geldmacher-efficiency-cursor-v6.2.1.zip",
-        "sha256": "bd72888ce1cc89669be5ca3252a6762802788415c6c79ebe4998d7a405c77ed1"
+        "archive": "geldmacher-efficiency-cursor-v6.2.2.zip",
+        "sha256": "8ea30a51ac8345bcab0643235fd3e09b6d54219cbe8991618d7c8fa1f423a896"
       },
       "opencode": {
-        "archive": "geldmacher-efficiency-opencode-v6.2.1.zip",
-        "sha256": "754827e182a13c0efaf918527e83fc9d5524e68bfd5d25d5945b4efebacb4f4b"
+        "archive": "geldmacher-efficiency-opencode-v6.2.2.zip",
+        "sha256": "1920707920f7ee5c5c8d291ef5d7b2baff9ca5603fd9422a073e539a50b1e9a4"
       }
     }
   },
