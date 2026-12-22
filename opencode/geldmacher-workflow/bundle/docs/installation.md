@@ -82,7 +82,7 @@ After the package, skills registration, and commands are in place, start a new O
 
 Your agent needs GitHub access, download and JSON-reading tools, SHA-256 hashing, ZIP inspection and extraction, and permission to write the selected plugin location. Available shell tools or PowerShell/.NET can provide these; GitHub CLI is optional. Missing tools or permissions must be reported, not installed or changed automatically. Hosts other than Grok Build (the `cursor` package), Codex, and OpenCode 2.1.2 are not supported installation targets.
 
-Once activated, follow the [manual working guide](manual-workflow.md) for your first task. The optional [experimental Auto-Work approach](auto-work.md) is explained separately.
+Once activated, follow the [manual working guide](https://github.com/geldmacher/workflow/blob/main/docs/manual-workflow.md) for your first task. The optional [experimental Auto-Work approach](https://github.com/geldmacher/workflow/blob/main/docs/auto-work.md) is explained separately.
 
 ## Technical installation reference
 
@@ -107,7 +107,7 @@ Select exactly `geldmacher-workflow-<host>-<tag>.zip`, `SHA256SUMS`, and `proven
 On macOS or Linux, replace the example version and host when necessary, then verify exactly the two downloaded files that are covered by `SHA256SUMS`:
 
 ```sh
-archive="geldmacher-workflow-cursor-v8.2.3.zip"
+archive="geldmacher-workflow-cursor-v8.2.4.zip"
 
 verify_release_file() {
   file="$1"
@@ -129,7 +129,7 @@ verify_release_file "provenance.json" || exit 1
 On Windows PowerShell, the equivalent check selects the exact two entries before comparing their hashes:
 
 ```powershell
-$archive = "geldmacher-workflow-cursor-v8.2.3.zip"
+$archive = "geldmacher-workflow-cursor-v8.2.4.zip"
 $files = @($archive, "provenance.json")
 $checksumLines = Get-Content -LiteralPath .\SHA256SUMS
 
