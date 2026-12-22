@@ -23,11 +23,11 @@ Send this as a message to your assistant. Commands are optional: describe the ou
 | A new flow needs a plan | `/design shape an onboarding flow for new teams` | Decide on the plan, then explicitly request the build |
 | You want to check a branch's UI changes | `/design review quick branch` | Read the findings, then request any follow-up changes |
 
-Critique and review report findings; shape produces a plan. Implementation needs an explicit request. See [worked examples](https://github.com/geldmacher/design/blob/v0.35.1/docs/usage.md#recommended-workflows) and [how to work efficiently](https://github.com/geldmacher/design/blob/v0.35.1/docs/usage.md#work-efficiently) for prompts, expected results, and focused checks.
+Critique and review report findings; shape produces a plan. Implementation needs an explicit request. See [worked examples](https://github.com/geldmacher/design/blob/v0.36.0/docs/usage.md#recommended-workflows) and [how to work efficiently](https://github.com/geldmacher/design/blob/v0.36.0/docs/usage.md#work-efficiently) for prompts, expected results, and focused checks.
 
 ## Install and update
 
-Use the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace) when it supports your host, or follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Older local copies and release installs are not removed automatically. See [upgrading from older installs](docs/installation.md#upgrading-from-older-installs). Design requires Node.js 22 or newer. On the first Impeccable engine run for a pinned version, Design downloads only the active OS/architecture binary over HTTPS, verifies its vendored SHA-256 checksum, and caches it locally (see [first-run engine download and local cache](docs/installation.md#first-run-engine-download-and-local-cache)).
+Use the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace) by default. For GitHub releases, follow the [direct release installer guide](docs/installation.md#install-or-update-with-the-release-skill). Older local copies and release installs are not removed automatically. See [upgrading from older installs](docs/installation.md#upgrading-from-older-installs). Design requires Node.js 22 or newer. On the first Impeccable engine run for a pinned version, Design downloads only the active OS/architecture binary over HTTPS, verifies its vendored SHA-256 checksum, and caches it locally (see [first-run engine download and local cache](docs/installation.md#first-run-engine-download-and-local-cache)).
 
 Start a new OpenCode 2.1.2 session. `/design` and `@design` load the same skill.
 
@@ -37,6 +37,6 @@ Design uses your existing PRODUCT.md, DESIGN.md, and .impeccable/ context. Use `
 
 ## Learn more
 
-- [Online usage guide](https://github.com/geldmacher/design/blob/v0.35.1/docs/usage.md) — examples for each operation and project setup.
-- [Motion examples](https://github.com/geldmacher/design/blob/v0.35.1/docs/usage.md#animate-with-motion) — animation direction, implementation, and free documentation prerequisites. Local guidance works offline; online documentation needs the bundled Motion MCP connection.
+- [Online usage guide](https://github.com/geldmacher/design/blob/v0.36.0/docs/usage.md) — examples for each operation and project setup.
+- [Motion examples](https://github.com/geldmacher/design/blob/v0.36.0/docs/usage.md#animate-with-motion) — animation direction, implementation, and free documentation prerequisites. Local guidance works offline; online documentation needs the bundled Motion MCP connection.
 - [Installation guide](docs/installation.md) — updates, activation, and recovery.

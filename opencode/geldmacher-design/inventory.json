@@ -8,7 +8,7 @@
   {
     "autoinvoke": false,
     "command": true,
-    "description": "Install, update, inspect, or roll back Design from its published GitHub releases when explicitly requested.",
+    "description": "Install, update, or inspect Design from its published GitHub releases when explicitly requested.",
     "name": "design-install-release"
   },
   {

@@ -2,7 +2,27 @@
 
 ## Marketplace installation
 
-Install and update Design from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). Select `geldmacher-design` and follow the instructions for your host. See the catalog for current OpenCode availability.
+Use the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace) by default. Check for an existing `geldmacher-design` installation before enabling a new source. If a host cannot confirm which copy is active, pause and check with the user. A failed refresh never authorizes a second installation.
+
+- **Codex** — Register the catalog once with `codex plugin marketplace add geldmacher/marketplace --sparse .agents/plugins --sparse codex`. Install with `codex plugin add geldmacher-design@geldmacher-marketplace`. Update an existing source with `codex plugin marketplace upgrade geldmacher-marketplace`. Inspect `codex plugin list --json`.
+- **Grok Build** — With GitHub connected, open **Customize → Marketplace → Add Marketplace → Import from GitHub**, enter `https://github.com/geldmacher/marketplace` and select `geldmacher-design`. Refresh the source for updates and check Customize.
+- **OpenCode** — Run `opencode plugin add 'github:geldmacher/marketplace#main::path:opencode/geldmacher-design'`. Use `opencode plugin update 'github:geldmacher/marketplace#main::path:opencode/geldmacher-design'` for updates. Check `opencode plugin list`.
+
+Start a fresh session and confirm the selected source, version and `design` skill. Keep using native updates for this source.
+
+## Upgrading from older installs
+
+Existing Marketplace installations use the native update above. For a direct installation made with a previous installer, perform a **one-time clean reinstall**. Older installers, earlier receipts, and downgrades are unsupported. Stop if ownership is unclear, the host still lists a competing source, or only part of an installation remains. Inspect both paths in the diagnostic before proceeding.
+
+1. Identify the active version and source. Save your changes outside the plugin load path. Keep unrelated entries, settings and hook trust.
+2. Remove only this plugin's registration for the relevant host.
+   - **Codex** — Inspect `codex plugin list --json`. Use `codex plugin remove <exact-id>` with the listed ID. Remove just the matching local source from `~/.agents/plugins/marketplace.json`. Leave host caches alone. The local folder is `~/.codex/plugins/geldmacher-design`.
+   - **Grok Build** — Disable the local import in Customize. The local folder is `~/.cursor/plugins/local/geldmacher-design`.
+   - **OpenCode** — Unregister only `~/.config/opencode/geldmacher-design/skills` in `opencode.json` and remove only commands you verified belong to this plugin. Keep JSONC and other commands intact. The local folder is `~/.config/opencode/geldmacher-design`.
+3. Move that plugin folder and its sibling `.geldmacher-design.release` outside the load path. Inspect any missing or unexpected files before continuing. Confirm the old source is inactive.
+4. Install once from the Marketplace or use the current trusted checkout below. Start a fresh session and confirm a single active source, version and skill.
+
+When switching from the Marketplace to direct releases, first remove this plugin's registration in Codex or OpenCode, or disable its Marketplace copy in Grok Build Customize. Merely disabling a Codex entry leaves it registered.
 
 ## Before you start
 
@@ -19,22 +39,11 @@ Plugin packages do not bundle all five cross-platform Impeccable binaries. On th
 
 Subsequent runs for that pinned engine version execute from the local cache offline. When optional project hooks run against an empty cache, the hook allows the edit immediately and downloads the verified binary in the background so a slow first download never blocks or restarts on every edit. If a background download fails, the next edit is still allowed, reports the reason, and starts another attempt.
 
-## Upgrading from older installs
-
-The Marketplace is the default source on Grok Build, Codex, and OpenCode. Older local copies and release installs are not removed automatically. On Windows, the paths below start at `%USERPROFILE%` instead of `~`.
-
-- Grok Build: Check Customize and keep only the Marketplace copy active. Remove any copy under `~/.cursor/plugins/local/geldmacher-design`. If only `.geldmacher-design.release` is left there, delete that folder before you use the release installer, because otherwise the installer stops with "interrupted state".
-- Codex: Run `codex plugin list`. If `geldmacher-design` also shows up as a personal entry, remove that entry. Optionally delete the old `~/.codex/plugins/geldmacher-design` folder.
-- OpenCode: Run `opencode plugin update 'github:geldmacher/marketplace#main::path:opencode/geldmacher-design'`, then `opencode plugin list`. In `opencode.json` or `opencode.jsonc`, `skills` should not list `~/.config/opencode/geldmacher-design/skills`. Remove a leftover `~/.config/opencode/commands/install-new-release-from-repo.md` if it is present. The OpenCode release command for this plugin is `commands/design-install-release.md`.
-- Start a fresh session and check the source and version.
-
-The same evidence folder can remain beside the Codex and OpenCode packages: `~/.codex/plugins/.geldmacher-design.release` and `~/.config/opencode/.geldmacher-design.release`. Delete it in that case before you retry the release installer.
-
 ## Install or update with the release skill
 
 Choose `design-install-release` in your host and ask it to install, update, or preview the stable Design release. The skill uses this plugin's verified GitHub release ZIP for one host. It works from an installed package or its source checkout, and it can run without a Marketplace installation.
 
-From the source checkout, use Node.js 22 or later and run these steps with the intended host (`cursor`, `codex`, or `opencode`). Set `release_dir` to a new directory before downloading. Preview and apply use the same verified files.
+From a trusted current source checkout, use Node.js 22 or later and run these steps with the intended host (`cursor`, `codex`, or `opencode`). Set `release_dir` to a new directory before downloading. No plugin or development dependencies need to be installed first. Preview and apply use the same verified files.
 
 ```sh
 npm run install:release -- --host cursor --download-dir "$release_dir"
@@ -43,30 +52,38 @@ npm run install:release -- --host cursor --release-dir "$release_dir" --dry-run
 npm run install:release -- --host cursor --release-dir "$release_dir" --archive-sha256 "$archive_sha256" --confirm-local-source
 ```
 
-Use `--confirm-local-source` only for Grok Build. Check Customize and disable an active Marketplace copy before applying. For Codex and OpenCode, use the same archive hash and omit that flag. If the files change, preview them again.
+Add `--confirm-local-source` only when the preview requires it. Disable competing copies in Grok Build Customize. If the Codex CLI is unavailable, confirm in Plugins Directory that the competing registration has been removed. For OpenCode and Codex with the CLI, omit that flag. If the files change, preview them again.
 
-For rollback, download the verified assets for the chosen older release as described below, preview that directory, and use `--replace-existing` only after approving the replacement. If switching installation sources, disable the old copy before activating the new one. Check the version and source in a fresh session.
+The installer requires a complete schema 3 release. It verifies the archive, checksums, provenance and release notes. Updates require an intact installation and matching evidence. After a failed write, inspect the reported paths and retry the current release. If verification fails, follow the clean reinstall steps above.
 
-## Manual installation
-
-1. Select the [latest stable release](https://github.com/geldmacher/design/releases/latest) and retain that tag throughout. Download `geldmacher-design-<host>-<tag>.zip`, `SHA256SUMS`, and `provenance.json` from that release.
-2. Follow [verification](#verify-the-download) before extracting into a private temporary directory. Inspect the package structure as described below.
-3. Use the instructions for your host to place the complete package, including hidden files. Complete [activation](#finish-installation) and confirm the installed version.
-
-## Manual update
-
-Repeat the download and verification for the new stable tag. Compare the complete package with the installed copy. If identical, keep the current files. Before replacing a locally modified or newer copy, review the difference and decide which version to keep. Replace the whole package when approved, preserve unrelated settings, and repeat activation. Use an earlier verified release for rollback.
+If OpenCode cannot write or remove a command, restore write access and preview again. An interrupted update can leave `.geldmacher-design.pending-commands.json` beside the plugin. It lists command names only. If the preview reports incomplete registration, compare each listed file with the previous package. Save edits and move only confirmed old plugin commands outside the commands directory. Stop if ownership is unclear. Leave the pending file in place, preview again and apply the current version. Successful registration clears the file.
 
 ## Finish installation
 
-Reload Grok Build, review changed hook permissions before granting trust, and start a fresh task. In Codex or OpenCode, start a fresh task or session after completing the host steps. Confirm the installed version and invoke the Design skill from the intended source.
+The following paths describe the direct installer. Confirm the manifest version and source, then verify `design` and `design-install-release` in a fresh session. A successful write alone cannot confirm activation.
+
+## Grok Build
+
+The release installer uses `~/.cursor/plugins/local/geldmacher-design` and `.cursor-plugin/plugin.json`. Allow local imports and check Customize. Reload Grok Build with **Developer: Reload Window** and verify `/design` in a new task. Check hook trust after updates.
+
+On macOS, the desktop app can be at `/Applications/Grok Build.app`, `~/Applications/Grok Build.app`, `/Applications/Cursor.app`, or `~/Applications/Cursor.app`. Grok Build resolves files in the loaded package using `${CURSOR_PLUGIN_ROOT}`.
+
+On macOS or Linux, `cursor --version` also confirms the desktop command is available. The `grok` terminal UI uses a different plugin format. The desktop package uses the `preToolUse` hook when trusted by the host.
+
+## Codex
+
+The installer registers `~/.codex/plugins/geldmacher-design` in the personal catalog. Check the installed source and version with `codex plugin list --json`. If a refresh is pending, fully restart the desktop app and install or refresh the personal entry in Plugins Directory. Check that the cached copy matches the selected release and start a new task to verify `$design`. Leave unrelated settings and the cache intact.
+
+## OpenCode
+
+The installer registers `~/.config/opencode/geldmacher-design/skills` and this plugin's commands under `~/.config/opencode/commands/`. Inspect `opencode.json` and `opencode.jsonc` for conflicting registrations. Leave `opencode.jsonc` and unrelated entries untouched. Check command ownership before any removal. Start a new session and verify `/design` and `@design`.
 
 ## Verify the download
 
-Run the following from the download directory. On macOS or Linux, replace the example version and editor in the archive name as needed:
+For an optional independent check before preview, use the matching host and tag. The installer still verifies the release.
 
 ```sh
-archive="geldmacher-design-cursor-v0.35.1.zip"
+archive="geldmacher-design-cursor-v0.36.0.zip"
 
 verify_release_file() {
   file="$1"
@@ -81,103 +98,10 @@ verify_release_file() {
   fi
 }
 
-verify_release_file "$archive"
-verify_release_file "provenance.json"
+verify_release_file "$archive" || exit 1
+verify_release_file "provenance.json" || exit 1
+verify_release_file "RELEASE_NOTES.md" || exit 1
 ```
-
-On Windows PowerShell:
-
-```powershell
-$archive = "geldmacher-design-cursor-v0.35.1.zip"
-$files = @($archive, "provenance.json")
-$checksumLines = Get-Content -LiteralPath .\SHA256SUMS
-
-foreach ($file in $files) {
-  $pattern = '^(?<hash>[0-9a-fA-F]{64})\s+\*?' + [regex]::Escape($file) + '$'
-  $matches = @($checksumLines | Select-String -Pattern $pattern)
-  if ($matches.Count -ne 1) {
-    throw "SHA256SUMS must contain exactly one entry for $file"
-  }
-  $expected = $matches[0].Matches[0].Groups['hash'].Value.ToLowerInvariant()
-  $actual = (Get-FileHash -LiteralPath ".\$file" -Algorithm SHA256).Hash.ToLowerInvariant()
-  if ($actual -ne $expected) {
-    throw "SHA-256 mismatch for $file"
-  }
-  Write-Host "$($file): OK"
-}
-```
-
-`provenance.json` binds the version, tag, repository commit, Git tree, release gate, target content hashes, archive hashes, file counts, release-notes hash, and canonical receipt. Confirm that the identity and selected archive match the intended release. A mismatch is a hard stop.
-
-`SHA256SUMS` may list other host archives from the same release. The checks above require exactly one line for the selected archive and one line for `provenance.json`. Extra lines are not a failure. Schema 1 documents, whose targets are exactly `cursor` and `codex`, remain valid. Schema 2 documents use exactly the hosts `cursor`, `codex`, and `opencode`. Canonical JSON stores object keys alphabetically; the host list itself is cursor, then codex, then opencode. An installer looks up `targets.<selected host>` and does not reject extra target keys.
-
-Each ZIP expands to exactly one top-level `geldmacher-design/` directory. The matching manifest must be directly below it:
-
-- Grok Build: `geldmacher-design/.cursor-plugin/plugin.json`
-- Codex: `geldmacher-design/.codex-plugin/plugin.json`
-- OpenCode: `geldmacher-design/.opencode-plugin/plugin.json`
-
-The directory also contains a compact `README.md` and this installation guide.
-
-## Grok Build
-
-On macOS, the desktop app can be at `/Applications/Grok Build.app`, `~/Applications/Grok Build.app`, `/Applications/Cursor.app`, or `~/Applications/Cursor.app`. Grok Build resolves files in the loaded package using `${CURSOR_PLUGIN_ROOT}`.
-
-On macOS or Linux, `cursor --version` also confirms the desktop command is available. The `grok` terminal UI uses a different plugin format. The desktop package uses the `preToolUse` hook when trusted by the host.
-
-The release asset is still named `geldmacher-design-cursor-v<version>.zip`. Install the complete extracted directory at:
-
-- macOS/Linux: `~/.cursor/plugins/local/geldmacher-design`
-- Windows: `%USERPROFILE%\.cursor\plugins\local\geldmacher-design`
-
-For an update, replace the directory with the complete verified package instead of merging versions. Do not keep a copy of the previous directory. Reload Grok Build, verify the installed manifest version, and review Hook Trust. To roll back, install an older verified GitHub release, reload Grok Build, and repeat the same version and trust checks.
-
-## Codex
-
-Place the complete extracted directory at:
-
-- macOS/Linux: `~/.codex/plugins/geldmacher-design`
-- Windows: `%USERPROFILE%\.codex\plugins\geldmacher-design`
-
-Reference that directory from an existing personal Marketplace entry without replacing unrelated catalog content. The relevant item is:
-
-```json
-{
-  "name": "geldmacher-design",
-  "source": {
-    "source": "local",
-    "path": "./.codex/plugins/geldmacher-design"
-  },
-  "policy": {
-    "installation": "AVAILABLE",
-    "authentication": "ON_INSTALL"
-  },
-  "category": "Developer Tools"
-}
-```
-
-Source placement is not activation. Fully restart the desktop app when required, refresh or reinstall **geldmacher-design** from its Marketplace, verify the cached manifest version, review any trust request, and start a new Codex task. For an update or rollback, install the complete verified package for the selected release, including an older GitHub release when rolling back, and repeat every cache and new-task check. Never merge files from different releases.
-
-## OpenCode
-
-This package targets OpenCode 2.1.2 (`npm` package `@opencode/cli`) only. OpenCode 1.x (`opencode-ai`) is not supported. There is no `CLAUDE.md` and no install into `~/.claude` or `~/.agents`.
-
-Place the complete extracted directory at:
-
-- macOS/Linux: `~/.config/opencode/geldmacher-design`
-- Windows: `%USERPROFILE%\.config\opencode\geldmacher-design`
-
-OpenCode discovers the skills when that package's `skills/` directory is listed in the global `skills` array. It loads an explicit skill with `@design`, `@impeccable`, or `@motion`. The matching files in `~/.config/opencode/commands/` provide `/design`, `/impeccable`, and `/motion`. Design is autodiscovered. Impeccable and Motion stay explicit, matching Grok Build and Codex.
-
-OpenCode configuration and commands are shared. Merge only this plugin's entries and preserve all unrelated settings, skill paths, and commands. Keep originals in memory and create no backups. Roll back by installing an older GitHub release.
-
-Add only the Design skills path to an existing `skills` array. Preserve every other key and skill path. Add the Design path only if it is absent. Leave `opencode.jsonc` comments untouched. If `design.md`, `impeccable.md`, or `motion.md` already exists and is not a Design command, stop.
-
-Deploy keeps the original shared text in memory. If a write of `opencode.json` or one of Design's command files fails in the same run, deploy rewrites that original text from memory. It does not copy those files, the command directory, or the previous plugin directory to disk. A second deploy that changes nothing does not write. The OpenCode package is replaced only after the new directory is staged and validated. A failure before that replacement leaves the previous package in place. A failure after it stops and reports. Recover by installing an older GitHub release.
-
-`npm run deploy:local -- --opencode-only` performs that merge and command copy. `npm run deploy:uninstall` removes only Design's skills entries, its own command files, and its OpenCode package. If a Design registration is in `opencode.jsonc`, uninstall removes only that registration and preserves the comments and unrelated settings. Start a new OpenCode session after installation. This package does not install a hook adapter.
-
-The ZIP checksum proves the downloaded bytes only. It does not prove Marketplace acceptance, cache currentness, a Grok Build reload, Hook Trust, OpenCode skill registration, or fresh-task activation.
 
 ## Troubleshooting
 
@@ -237,4 +161,4 @@ Motion continues with pinned local best practices when online tools are unavaila
 
 The MCP supplies reference material, not the animation runtime for your website. CSS-only animations may need no new package. Code using Motion APIs needs a compatible dependency in the application; Design inspects the existing stack and installed versions. Library installation, upgrades and `framer-motion` migrations require their own explicit request.
 
-The portable Agent Plugins package ships Motion's local skill guidance without an MCP configuration. Its client controls skill invocation and may independently supply compatible search and resource-reading tools. See [Motion usage examples](https://github.com/geldmacher/design/blob/v0.35.1/docs/usage.md#animate-with-motion) and [maintenance and free capability boundaries](https://github.com/geldmacher/design/blob/v0.35.1/docs/motion-maintenance.md).
+The portable Agent Plugins package ships Motion's local skill guidance without an MCP configuration. Its client controls skill invocation and may independently supply compatible search and resource-reading tools. See [Motion usage examples](https://github.com/geldmacher/design/blob/v0.36.0/docs/usage.md#animate-with-motion) and [maintenance and free capability boundaries](https://github.com/geldmacher/design/blob/v0.36.0/docs/motion-maintenance.md).
