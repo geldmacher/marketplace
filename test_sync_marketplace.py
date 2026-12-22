@@ -9,8 +9,8 @@ from zipfile import ZipFile, ZipInfo
 
 from opencode_packages import SECURITY_GUARD, SECURITY_MANIFEST, package as opencode_package
 from sync_marketplace import (
-    HOSTS, INDEX, MAX_ARCHIVE, MAX_CONTENT, MAX_FILES, SOURCES, InvalidRelease, archive_files, json_bytes, sha256,
-    synchronize,
+    HOSTS, INDEX, MAX_ARCHIVE, MAX_CONTENT, MAX_FILES, SOURCES, InvalidRelease, archive_files, content_sha256,
+    json_bytes, sha256, synchronize, verify_release,
 )
 
 
@@ -54,24 +54,28 @@ def declare_uncompressed_size(archive, name, size):
         start = index + 4
 
 
-def make_release(source, directory, tag="v1.0.0", *, security_guard=False):
+def make_release(source, directory, tag="v1.0.0", *, security_guard=False, schema=3, gate=None, wrong_hash_for=None):
     plugin = f"geldmacher-{source}"
     provenance = {
-        "schema": 2, "kind": "github-release-provenance", "plugin": plugin,
+        "schema": schema, "kind": "github-release-provenance", "plugin": plugin,
         "repository": f"geldmacher/{source}", "tag": tag, "version": tag[1:],
         "source": {"clean": True, "commit_sha": COMMIT, "tree_sha": TREE},
-        "release_gate": {"result": "passed"}, "targets": {},
+        "release_gate": gate or {"commands": ["npm run release-check", "git diff --check"], "result": "passed"}, "targets": {},
     }
-    assets = {}
+    assets = {"RELEASE_NOTES.md": b"Verified notes"}
+    provenance["release_notes_sha256"] = sha256(assets["RELEASE_NOTES.md"])
     for host in HOSTS:
         name = f"{plugin}-{host}-{tag}.zip"
         declare_guard = security_guard and source == "security" and host == "opencode"
         contents = zip_bytes(plugin, host, tag[1:], security_guard=declare_guard)
         assets[name] = contents
+        count = (4 if host == "opencode" else 1) + int(declare_guard)
+        files = archive_files(contents, plugin, host, tag[1:], count)
         provenance["targets"][host] = {
             "archive": name, "archive_sha256": sha256(contents), "root_directory": plugin,
-            "file_count": (4 if host == "opencode" else 1) + int(declare_guard),
+            "content_sha256": "c" * 64 if host == wrong_hash_for else content_sha256(files), "file_count": count,
         }
+    provenance["published_assets"] = [*assets, "provenance.json", "SHA256SUMS"]
     provenance["receipt_sha256"] = sha256(json_bytes(provenance))
     assets["provenance.json"] = json_bytes(provenance)
     for name, contents in assets.items():
@@ -177,6 +181,32 @@ Reference.
             self.assertEqual(synchronize(self.root, guarded_release), 0)
             publish.assert_not_called()
 
+    def test_release_content_matches_the_shared_utf8_vector(self):
+        files = {
+            Path("a/file"): (b"\x00\xff", 0o755), Path("a.md"): (b"", 0o644), Path("I.md"): (b"I", 0o644),
+            Path("Z.md"): (b"Z", 0o644), Path("İ.md"): (b"i", 0o644), Path("ico.md"): (b"icon", 0o644),
+        }
+        expected = "5e0b65d01f6aa02690eb26bf493d78dc4051d87deecc5506d692c8adc5e5c452"
+        self.assertEqual(content_sha256(files), expected)
+        for replacement in ((b"\x00\xff", 0o644), (b"edited", 0o755)):
+            self.assertNotEqual(content_sha256({**files, Path("a/file"): replacement}), expected)
+
+    def test_wrong_content_hash_with_valid_archive_receipt_and_sums_preserves_snapshot(self):
+        for host in HOSTS:
+            with self.subTest(host=host), self.assertRaisesRegex(InvalidRelease, f"{host} release content"):
+                args = make_release("design", self.root, wrong_hash_for=host)
+                verify_release("design", *args, self.root)
+
+        self.assertEqual(synchronize(self.root, make_release), 0)
+
+        def snapshot():
+            return {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+
+        before = snapshot()
+        self.assertEqual(synchronize(self.root, lambda source, download:
+                                     make_release(source, download, "v1.1.0", wrong_hash_for="opencode")), 2)
+        self.assertEqual(snapshot(), before)
+
     def test_invalid_archive_preserves_its_pair_while_valid_plugin_advances(self):
         self.assertEqual(synchronize(self.root, make_release), 0)
 
@@ -204,15 +234,24 @@ Reference.
         self.assertFalse((self.root / INDEX).exists())
         self.assertFalse(any((self.root / "grok-build").iterdir()))
 
-    def test_content_limit_accepts_design_v0_32_and_rejects_one_byte_over(self):
+    def test_only_complete_schema_three_releases_are_imported(self):
+        for schema in (1, 2, "3", 3.0, 4):
+            with self.subTest(schema=schema), self.assertRaisesRegex(InvalidRelease, "identity"):
+                verify_release("workflow", *make_release("workflow", self.root, schema=schema), self.root)
+        for gate in ({"command": "npm run release-check", "result": "passed"},
+                     {"commands": ["npm run release-check"], "result": "passed"},
+                     {"commands": ["npm run release-check", "git diff --check"], "result": "failed"}):
+            with self.subTest(gate=gate), self.assertRaisesRegex(InvalidRelease, "release gate"):
+                verify_release("design", *make_release("design", self.root, gate=gate), self.root)
+        args = make_release("design", self.root)
+        (self.root / "RELEASE_NOTES.md").write_bytes(b"edited")
+        with self.assertRaisesRegex(InvalidRelease, "SHA-256 mismatch"):
+            verify_release("design", *args, self.root)
+
+    def test_shared_content_limit_accepts_boundary_and_rejects_one_byte_over(self):
         self.assertEqual(MAX_ARCHIVE, 64 * 1024 * 1024)
-        self.assertEqual(MAX_CONTENT, 160 * 1024 * 1024)
+        self.assertEqual(MAX_CONTENT, 128 * 1024 * 1024)
         self.assertEqual(MAX_FILES, 4000)
-        # Largest unpacked Design v0.32.0 archive (codex). The 128 MiB cap rejected it.
-        largest_design_v032 = 134670802
-        previous_cap = 128 * 1024 * 1024
-        self.assertGreater(largest_design_v032, previous_cap)
-        self.assertLessEqual(largest_design_v032, MAX_CONTENT)
 
         plugin = "geldmacher-design"
         release_version = "0.32.0"
@@ -227,9 +266,9 @@ Reference.
                 archive.writestr(payload_name, payload)
             return data.getvalue()
 
-        accepted = build(b"\0" * (previous_cap + 1 - len(manifest)))
+        accepted = build(b"\0" * (MAX_CONTENT - len(manifest)))
         files = archive_files(accepted, plugin, "cursor", release_version, 2)
-        self.assertEqual(len(files[Path("payload.bin")][0]), previous_cap + 1 - len(manifest))
+        self.assertEqual(len(files[Path("payload.bin")][0]), MAX_CONTENT - len(manifest))
 
         declared = MAX_CONTENT - len(manifest) + 1
         oversized = declare_uncompressed_size(build(b"\0"), payload_name, declared)

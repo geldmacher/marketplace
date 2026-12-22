@@ -121,13 +121,15 @@ def run(root):
     publish(root)
     failures = []
     for source in SOURCES:
-        current = load_json((root / INDEX).read_bytes())[source]["tag"]
+        record = load_json((root / INDEX).read_bytes())[source]
+        current = record["tag"]
         try:
             tags = pending(releases(f"geldmacher/{source}"), current)
         except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
             failures.append(source)
             continue
-        if not tags and os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        # Notifications use workflow_dispatch too. Never re-import an untouched pre-transition package.
+        if not tags and record.get("provenance_schema") == 3 and os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
             tags = [current]  # Retain integrity checks and same-version adapter repairs on explicit sync.
         for tag in tags:
             def fetch(name, directory):

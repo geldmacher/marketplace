@@ -22,7 +22,7 @@ INDEX = Path("releases.json")
 VERSION = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 MAX_ARCHIVE = 64 * 1024 * 1024
-MAX_CONTENT = 160 * 1024 * 1024
+MAX_CONTENT = 128 * 1024 * 1024
 MAX_FILES = 4000
 
 
@@ -89,7 +89,7 @@ def fetch_release(source, download, requested_tag=None):
     require(requested_tag is None or tag == requested_tag, "unexpected release tag")
     version(tag)
     require(release["draft"] is False and release["prerelease"] is False, "release must be published and stable")
-    names = ["SHA256SUMS", "provenance.json", *(f"{plugin}-{host}-{tag}.zip" for host in HOSTS)]
+    names = ["SHA256SUMS", "provenance.json", "RELEASE_NOTES.md", *(f"{plugin}-{host}-{tag}.zip" for host in HOSTS)]
     for name in names:
         assets = [asset for asset in release["assets"] if asset["name"] == name]
         url = f"https://github.com/{repo}/releases/download/{tag}/{name}"
@@ -152,6 +152,14 @@ def archive_files(archive, plugin, host, release_version, file_count):
     return files
 
 
+def content_sha256(files):
+    """Hash the unwrapped release tree before host-specific Marketplace transformations."""
+    digest = hashlib.sha256()
+    for path, (contents, mode) in sorted(files.items(), key=lambda item: item[0].as_posix().encode("utf-8")):
+        digest.update(f"{path.as_posix()}\0{mode:03o}\0{sha256(contents)}\n".encode("utf-8"))
+    return digest.hexdigest()
+
+
 def verify_release(source, tag, commit, tree, download):
     version(tag)
     plugin = f"geldmacher-{source}"
@@ -167,24 +175,38 @@ def verify_release(source, tag, commit, tree, download):
     provenance = load_json(checked("provenance.json", 1024 * 1024))
     receipt = provenance.pop("receipt_sha256")
     require(receipt == sha256(json_bytes(provenance)), "provenance receipt differs")
-    require(provenance["schema"] == 2 and provenance["kind"] == "github-release-provenance"
+    require(set(provenance) == {"kind", "plugin", "published_assets", "release_gate", "release_notes_sha256",
+                                "repository", "schema", "source", "tag", "targets", "version"},
+            "unexpected provenance fields")
+    require(type(provenance["schema"]) is int and provenance["schema"] == 3 and provenance["kind"] == "github-release-provenance"
             and provenance["plugin"] == plugin and provenance["repository"] == f"geldmacher/{source}"
             and provenance["tag"] == tag and provenance["version"] == tag[1:], "provenance identity differs")
     origin = provenance["source"]
-    require(origin["clean"] is True and origin["commit_sha"] == commit and origin["tree_sha"] == tree,
+    require(origin == {"clean": True, "commit_sha": commit, "tree_sha": tree} and origin["clean"] is True,
             "provenance source differs from the tagged tree")
-    require(provenance["release_gate"]["result"] == "passed", "source release gate did not pass")
-    record = {"repository": f"geldmacher/{source}", "tag": tag, "commit": commit, "targets": {}}
+    require(provenance["release_gate"] == {"commands": ["npm run release-check", "git diff --check"],
+                                           "result": "passed"}, "invalid release gate")
+    require(set(provenance["targets"]) == set(HOSTS), "unexpected release targets")
+    assets = ["provenance.json", "RELEASE_NOTES.md", *(f"{plugin}-{host}-{tag}.zip" for host in HOSTS)]
+    require(sorted(provenance["published_assets"]) == sorted([*assets, "SHA256SUMS"]), "unexpected release assets")
+    require(len(sums) == len(assets), "unexpected checksum inventory")
+    require(sha256(checked("RELEASE_NOTES.md", 1024 * 1024)) == provenance["release_notes_sha256"],
+            "release notes differ from provenance")
+    record = {"repository": f"geldmacher/{source}", "tag": tag, "commit": commit,
+              "provenance_schema": provenance["schema"], "targets": {}}
     packages = {}
     for host, directory in HOSTS.items():
         target = provenance["targets"][host]
         name = f"{plugin}-{host}-{tag}.zip"
+        require(set(target) == {"archive", "archive_sha256", "content_sha256", "file_count", "root_directory"}
+                and SHA256.fullmatch(target["content_sha256"]), "invalid target metadata")
         require(target["archive"] == name and target["root_directory"] == plugin, "archive identity differs")
         require(type(target["file_count"]) is int and 0 < target["file_count"] <= MAX_FILES, "invalid manifest file count")
         contents = checked(name, MAX_ARCHIVE)
         checksum = sha256(contents)
         require(target["archive_sha256"] == checksum, "archive checksum differs from provenance")
         files = archive_files(contents, plugin, host, tag[1:], target["file_count"])
+        require(content_sha256(files) == target["content_sha256"], f"{host} release content differs from provenance")
         packages[directory] = opencode_package(plugin, tag[1:], files) if host == "opencode" else files
         record["targets"][directory] = {"archive": name, "sha256": checksum}
     return record, packages

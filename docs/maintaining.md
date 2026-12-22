@@ -1,12 +1,26 @@
 # Maintaining the marketplace
 
-User installation is in the [README](../README.md). This page covers [release synchronization](#release-synchronization), including the [OpenCode guard importer](#opencode-guard-importer), [release notifications](#configure-release-notifications), and [rollback](#rollback).
+User installation is in the [README](../README.md). This page covers [release synchronization](#release-synchronization), including the [OpenCode guard importer](#opencode-guard-importer) and [release notifications](#configure-release-notifications).
 
 ## Release synchronization
 
 `releases.json` records the release, tagged commit, and verified archive SHA-256 for each platform. GitHub Actions compares the latest stable releases against that record and promotes a plugin's platform packages together. Failed releases retain their previous package set. The first snapshot requires all four plugins.
 
+Merge the importer before the first schema 3 plugin release. Only new imports receive `provenance_schema: 3` in `releases.json`. A manual dispatch can recheck those tags. Entries without this marker keep their existing packages until a new release is available. If publication stops after a catalog push, recovery requires verification of every package in the snapshot. An older receipt blocks that recovery. Stop and inspect the unpublished commit before proceeding. Correct upstream defects with a new release.
+
 A completed sync writes [`releases.json`](../releases.json), [`.cursor-plugin/marketplace.json`](../.cursor-plugin/marketplace.json), and [`.agents/plugins/marketplace.json`](../.agents/plugins/marketplace.json), and publishes promoted packages under `grok-build/`, `codex/`, and `opencode/`. The README is maintained by hand.
+
+### Shared release installer
+
+The [installer templates and comparison tool](../release-installer/README.md) maintain the direct GitHub installation path across the four plugin repositories. The read-only [installer workflow](../.github/workflows/check-release-installers.yml) compares each plugin's main branch (or a [paired PR head](../release-installer/README.md#coordinate-a-template-change) during review) with the templates and its packaged scripts with the release commit in `releases.json`. This check runs independently of publication. Fix source drift in a plugin or template PR. For package drift, investigate the release and import before republishing.
+
+When reviewing installer changes across the four plugins, check the affected behavior in the [plugin tests](../release-installer/templates/release-install.test.mjs) and [Marketplace import tests](../test_sync_marketplace.py).
+
+- **Release integrity.** Verify that the publisher, direct installer and importer agree on the [content digest](../release-installer/README.md#shared-files-and-release-compatibility) across locales. Keep a fixed expected digest for paths with mixed case, non-ASCII names and executable files. Both installation paths must reject a false content digest even when the receipt and archive checksums are consistent.
+- **Identical inputs.** Give the importer and each direct installer the same release metadata. Change one valid-looking hash in `SHA256SUMS` at a time, including a host whose ZIP the installer skips. Check that each path rejects the mismatch without changing the catalog or installation. For direct updates, also damage the installed evidence, verify refusal, then restore it and retry.
+- **Shared files.** Before replacing or removing an OpenCode command, compare its bytes with the same command in the installed plugin. Test a local edit that leaves the generated header intact. The update must stop and uninstall must preserve the edit. For shared JSON, change only this plugin's entries. Check that unrelated entries, file permissions and concurrent edits survive writes and recovery after a failed registration.
+- **Interrupted updates.** For both direct installation and local deployment, test adding a command, changing its text under the same name and removing it. Interrupt each operation before and after the package swap. Verify preview and apply agree about any required recovery. After recovery, check the retry, an identical repeat and a later update that reuses a retired name.
+- **Host regression tests.** In isolated profiles, start with a published version, apply two successive updates and switch between Marketplace and direct installation in both directions. Follow the documented clean reinstall for older direct copies. Check that competing registrations block installation. In a fresh session after each step, verify the active source, version and exact skill and command lists, including duplicates. Record native host results separately from simulations.
 
 ### Marketplace releases
 
@@ -53,14 +67,10 @@ To stop scheduled updates, run `launchctl bootout "gui/$(id -u)/de.geldmacher.ma
 
 ### OpenCode guard importer
 
-If a Security release that declares the OpenCode guard was imported with an older importer, rerun synchronization after the importer update. It verifies the original release again and refreshes the generated OpenCode package for the existing tag. OpenCode can pick up the repaired package from the new Marketplace commit.
+If a schema 3 Security release declares the OpenCode guard but the generated wrapper lacks it, dispatch synchronization after the importer update. It verifies the original release again and refreshes the generated OpenCode package for the existing tag. OpenCode can pick up the repaired package from the new Marketplace commit.
 
 ### Configure release notifications
 
 1. Register a GitHub App owned by `geldmacher` with **Actions: Read and write** repository permission, disable webhooks, and install it only on `geldmacher/marketplace`.
 2. In each of the four upstream repositories, set the Actions variable `MARKETPLACE_APP_CLIENT_ID` and the Actions secret `MARKETPLACE_APP_PRIVATE_KEY` for the app. The upstream workflows use an installation token scoped to the marketplace to dispatch `sync-marketplace.yml` on `main`.
 3. Use **Actions → Synchronize Marketplace → Run workflow** on `main` for the first import or a retry. The workflow summary lists each source and reports validation failures.
-
-## Rollback
-
-To roll back, disable the synchronization workflow, revert the affected catalog snapshot commit on `main`, and keep synchronization paused until an appropriate stable upstream release is available. Use a new corrective upstream release if previously published release assets or tags need correction.
