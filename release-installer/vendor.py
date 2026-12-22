@@ -1,6 +1,7 @@
 """Check or update the shared GitHub release installer in a plugin source checkout."""
 import argparse
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -68,6 +69,48 @@ def differences(root, expected):
     return changes
 
 
+# Inspect declared commands and executable entry points. Never load plugin code.
+INSTALLER_NAME = re.compile(r"(?:install|upgrade)[\w.:-]*release|release[\w.:-]*(?:install|upgrade)|upgrade-from-schema", re.I)
+INSTALLER_CALL = re.compile(rb"install-release\.mjs|install:release\b", re.I)
+
+
+def check_entrypoints(root, plugin, *, package=False, redirect=None):
+    skill = SKILLS[plugin]
+    allowed = {
+        Path("skills") / skill / "SKILL.md",
+        Path("skills") / skill / "agents/openai.yaml",
+    }
+    if package:
+        allowed.add(Path("commands") / f"{skill}.md")
+    else:
+        allowed.add(Path("targets/codex/skills") / skill / "agents/openai.yaml")
+    if redirect is not None:
+        allowed.add(redirect)
+
+    def fail(error):
+        raise error
+
+    for directory, folders, files in os.walk(root, onerror=fail):
+        base = Path(directory).relative_to(root)
+        if base == Path("."):
+            folders[:] = [f for f in folders if f not in {".git", ".build", "node_modules", ".tests", "tests"}]
+        if base == scripts(plugin):
+            # Checked separately against the template or the exact published Git tree.
+            folders.clear()
+            continue
+        for name in files + [f for f in folders if (root / base / f).is_symlink()]:
+            relative = base / name
+            path = root / relative
+            if relative in allowed and not path.is_symlink():
+                continue
+            if INSTALLER_NAME.search(relative.as_posix()):
+                raise ValueError(f"Unexpected installer entry: {path}")
+            if path.suffix in {".mjs", ".js", ".cjs", ".ts", ".sh", ".py"} or (
+                    path.suffix == ".md" and ("commands" in relative.parts or name == "SKILL.md")):
+                if not path.is_symlink() and path.is_file() and INSTALLER_CALL.search(path.read_bytes()):
+                    raise ValueError(f"Unexpected installer entry: {path}")
+
+
 def check_inventory(root, plugin, expected):
     folder = scripts(plugin)
     allowed = {p.name for p in expected if p.parent == folder}
@@ -87,6 +130,10 @@ def vendor(repository, plugin, *, write=False):
     command = f"node {scripts(plugin).as_posix()}/install-release.mjs"
     if package["scripts"].get("install:release") != command:
         raise ValueError(f"Expected install:release to run {command}")
+    for name, value in package["scripts"].items():
+        if name != "install:release" and (INSTALLER_NAME.search(name) or INSTALLER_NAME.search(value)):
+            raise ValueError(f"Unexpected installer entry: package.json scripts.{name}")
+    check_entrypoints(repository, plugin)
     for obsolete in OBSOLETE:
         path = repository
         for part in Path(obsolete).parts:
@@ -141,7 +188,9 @@ def check_packages(root, repository, plugin):
         changes.update(differences(package, expected))
         check_inventory(package, plugin, expected)
         path = regular_path(package, redirect)
-        if legacy and host != "opencode":
+        released_redirect = redirect if legacy and host != "opencode" else None
+        check_entrypoints(package, plugin, package=True, redirect=released_redirect)
+        if released_redirect:
             changes.update(differences(package, {redirect: git("show", f"{commit}:{adapter}")}))
         elif path.exists():
             raise ValueError(f"Unexpected installer entry: {path}")

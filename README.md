@@ -91,7 +91,7 @@ npm run install:release -- --host codex --release-dir ./release --dry-run
 npm run install:release -- --host codex --release-dir ./release --archive-sha256 "$archive_sha256"
 ```
 
-Before the final command, check the source, version and destination. Set `archive_sha256` to the preview's exact hash. For Grok Build use `cursor`, for OpenCode use `opencode`. If the preview requires `--confirm-local-source`, check the host and disable the competing copy first. For rollback use the older release files together, preview again and add `--replace-existing` only after approving that replacement. See the plugin guide for details.
+Before the final command, check the source, version and destination. Set `archive_sha256` to the preview's exact hash. For Grok Build use `cursor`, for OpenCode use `opencode`. If the preview requires `--confirm-local-source`, disable the competing copy in Grok Build or verify its removal in Codex Plugins Directory. For rollback use the older release files together, preview again and add `--replace-existing` only after approving that replacement. See the plugin guide for details.
 
 | Plugin | Release skill | Guide |
 |---|---|---|
@@ -112,7 +112,7 @@ Check **Customize** before enabling a second source. Disable the unwanted copy f
 
 ### Codex
 
-Use `codex plugin list --json` to check for a personal entry or another active catalog. Disable or remove only the conflicting entry for the selected plugin before adding its new source. Leave host caches and unrelated registrations alone. Verify the source, version and skills in a new task.
+Use `codex plugin list --json` to check for a personal entry or another active catalog. Remove only the conflicting entry with `codex plugin remove <plugin>@<marketplace>` before adding its new source. Disabling it leaves the registration in place. Confirm that the old ID is absent from the installed list. Leave host caches and unrelated registrations alone. Verify the source, version and skills in a new task.
 
 ### OpenCode
 

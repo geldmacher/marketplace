@@ -100,6 +100,36 @@ class InstallerTests(unittest.TestCase):
         (repo / "package.json").write_text('{"scripts":{"install:release":"node old.mjs"}}')
         self.execute(repo, "--write", error="Expected install:release")
 
+    def test_other_wrappers_aliases_and_npm_lifecycle_hooks_are_rejected(self):
+        repo, scripts = self.checkout("workflow")
+        self.execute(repo, "--write")
+        for name, content in (
+            ("scripts/install-release-alternate.mjs", ""),
+            ("tools/alternate.mjs", 'import "../skills/install-release/scripts/install-release.mjs";'),
+            ("skills/custom-installer/SKILL.md", "Run npm run install:release"),
+            (".cursor/commands/install-release-again.md", "Run another installer"),
+        ):
+            path = repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+            self.execute(repo, "--check", error="Unexpected installer entry")
+            path.unlink()
+        manifest = repo / "package.json"
+        original = json.loads(manifest.read_text())
+        for alias, command in (
+            ("install:release:legacy", "node scripts/alternate.mjs"),
+            ("preinstall:release", "node scripts/alternate.mjs"),
+            ("postinstall:release", "node scripts/alternate.mjs"),
+            ("custom", original["scripts"]["install:release"]),
+            ("custom", "npm run install:release"),
+        ):
+            entry = {**original["scripts"], alias: command}
+            manifest.write_text(json.dumps({"scripts": entry}))
+            self.execute(repo, "--check", error="Unexpected installer entry")
+            self.execute(repo, "--write", error="Unexpected installer entry")
+        manifest.write_text(json.dumps(original))
+        self.execute(repo, "--check")
+
     def test_check_reports_all_changes_without_repairing_them(self):
         repo, scripts = self.checkout("security")
         self.execute(repo, "--write")
@@ -162,6 +192,16 @@ class InstallerTests(unittest.TestCase):
         (scripts / "install-release.mjs").write_bytes(b"future source change")
         git("-c", "user.name=Test", "-c", "user.email=test@example.com",
             "commit", "--quiet", "--no-gpg-sign", "-am", "Prepare next version")
+        self.execute(repo, "--check-packages")
+        for directory in packages:
+            package = directory.parents[2]
+            for name in ("skills/install-new-release-from-repo/SKILL.md",
+                         "commands/install-release-alternate.md", "scripts/install-release-other.mjs"):
+                extra = package / name
+                extra.parent.mkdir(parents=True, exist_ok=True)
+                extra.write_text("obsolete")
+                self.execute(repo, "--check-packages", error="Unexpected installer entry")
+                extra.unlink()
         self.execute(repo, "--check-packages")
         redirect.write_bytes(b"wrong redirect")
         self.execute(repo, "--check-packages", error="install-new-release-from-repo")
