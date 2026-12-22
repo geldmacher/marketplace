@@ -66,7 +66,7 @@ Reload Grok Build, review changed hook permissions before granting trust, and st
 Run the following from the download directory. On macOS or Linux, replace the example version and editor in the archive name as needed:
 
 ```sh
-archive="geldmacher-design-cursor-v0.35.0.zip"
+archive="geldmacher-design-cursor-v0.35.1.zip"
 
 verify_release_file() {
   file="$1"
@@ -88,7 +88,7 @@ verify_release_file "provenance.json"
 On Windows PowerShell:
 
 ```powershell
-$archive = "geldmacher-design-cursor-v0.35.0.zip"
+$archive = "geldmacher-design-cursor-v0.35.1.zip"
 $files = @($archive, "provenance.json")
 $checksumLines = Get-Content -LiteralPath .\SHA256SUMS
 
@@ -237,4 +237,4 @@ Motion continues with pinned local best practices when online tools are unavaila
 
 The MCP supplies reference material, not the animation runtime for your website. CSS-only animations may need no new package. Code using Motion APIs needs a compatible dependency in the application; Design inspects the existing stack and installed versions. Library installation, upgrades and `framer-motion` migrations require their own explicit request.
 
-The portable Agent Plugins package ships Motion's local skill guidance without an MCP configuration. Its client controls skill invocation and may independently supply compatible search and resource-reading tools; this package does not configure them. See [Motion usage examples](https://github.com/geldmacher/design/blob/main/docs/usage.md#animate-with-motion) and [maintenance and free capability boundaries](https://github.com/geldmacher/design/blob/main/docs/motion-maintenance.md).
+The portable Agent Plugins package ships Motion's local skill guidance without an MCP configuration. Its client controls skill invocation and may independently supply compatible search and resource-reading tools. See [Motion usage examples](https://github.com/geldmacher/design/blob/v0.35.1/docs/usage.md#animate-with-motion) and [maintenance and free capability boundaries](https://github.com/geldmacher/design/blob/v0.35.1/docs/motion-maintenance.md).

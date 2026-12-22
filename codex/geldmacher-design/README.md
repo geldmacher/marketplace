@@ -23,7 +23,7 @@ Send this as a message to your assistant. Commands are optional: describe the ou
 | A new flow needs a plan | `$design shape an onboarding flow for new teams` | Decide on the plan, then explicitly request the build |
 | You want to check a branch's UI changes | `$design review quick branch` | Read the findings, then request any follow-up changes |
 
-Critique and review report findings; shape produces a plan. Implementation needs an explicit request. See [worked examples](https://github.com/geldmacher/design/blob/main/docs/usage.md#recommended-workflows) and [how to work efficiently](https://github.com/geldmacher/design/blob/main/docs/usage.md#work-efficiently) for prompts, expected results, and focused checks.
+Critique and review report findings; shape produces a plan. Implementation needs an explicit request. See [worked examples](https://github.com/geldmacher/design/blob/v0.35.1/docs/usage.md#recommended-workflows) and [how to work efficiently](https://github.com/geldmacher/design/blob/v0.35.1/docs/usage.md#work-efficiently) for prompts, expected results, and focused checks.
 
 ## Install and update
 
@@ -37,8 +37,6 @@ Design uses your existing PRODUCT.md, DESIGN.md, and .impeccable/ context. Use `
 
 ## Learn more
 
-- [Online usage guide](https://github.com/geldmacher/design/blob/main/docs/usage.md) — examples for each operation and project setup.
-- [Motion examples](https://github.com/geldmacher/design/blob/main/docs/usage.md#animate-with-motion) — animation direction, implementation, and free documentation prerequisites. Local guidance works offline; online documentation needs the bundled Motion MCP connection.
+- [Online usage guide](https://github.com/geldmacher/design/blob/v0.35.1/docs/usage.md) — examples for each operation and project setup.
+- [Motion examples](https://github.com/geldmacher/design/blob/v0.35.1/docs/usage.md#animate-with-motion) — animation direction, implementation, and free documentation prerequisites. Local guidance works offline; online documentation needs the bundled Motion MCP connection.
 - [Installation guide](docs/installation.md) — updates, activation, and recovery.
-
-The online usage guide follows the repository version and may be newer than this package.

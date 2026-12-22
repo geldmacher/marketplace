@@ -333,6 +333,15 @@ async function fetchPinnedAsset({ url, tag, platformKey, targetDir, fetchImpl, t
   throw taggedError(`Too many redirects downloading Impeccable engine ${tag} (${platformKey}) from ${url}.`);
 }
 
+function writeCacheBytes(fd, buffer) {
+  let offset = 0;
+  while (offset < buffer.length) {
+    const count = fs.writeSync(fd, buffer, offset, buffer.length - offset);
+    if (count === 0) throw new Error('Cache write made no progress');
+    offset += count;
+  }
+}
+
 export async function downloadAndInstallEngine({
   root,
   platform = process.platform,
@@ -417,12 +426,10 @@ export async function downloadAndInstallEngine({
         );
       }
       hash.update(buffer);
-      if (buffer.length > 0) {
-        try {
-          fs.writeSync(fd, buffer);
-        } catch (error) {
-          throw formatCacheFsError(error, { ...fsContext, targetPath: tempPath, action: 'write' });
-        }
+      try {
+        writeCacheBytes(fd, buffer);
+      } catch (error) {
+        throw formatCacheFsError(error, { ...fsContext, targetPath: tempPath, action: 'write' });
       }
     };
 
@@ -537,13 +544,17 @@ function isProcessAlive(pid) {
 }
 
 function readLockFile(lockPath) {
+  let stat;
   try {
-    const stat = fs.lstatSync(lockPath);
+    stat = fs.lstatSync(lockPath);
     if (stat.isSymbolicLink() || !stat.isFile()) return { invalid: true, mtimeMs: stat.mtimeMs };
     const parsed = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
     return { ...parsed, mtimeMs: stat.mtimeMs };
   } catch (error) {
     if (error?.code === 'ENOENT') return null;
+    // A competing hook can observe the exclusive file before its JSON is complete.
+    // Give it the same bounded startup grace as a lock awaiting its child PID.
+    if (error instanceof SyntaxError && stat) return { pid: null, startedAt: stat.mtimeMs };
     return { invalid: true, mtimeMs: 0 };
   }
 }
@@ -659,7 +670,15 @@ export function startBackgroundEngineDownload(root, {
   }
 
   try {
-    fs.writeSync(fd, JSON.stringify({ pid: null, startedAt: Date.now(), token }));
+    writeCacheBytes(fd, Buffer.from(JSON.stringify({ pid: null, startedAt: Date.now(), token })));
+  } catch (error) {
+    // An incomplete lock has no readable token. Only remove the file we opened.
+    try {
+      const owned = fs.fstatSync(fd);
+      const current = fs.lstatSync(lockPath);
+      if (current.dev === owned.dev && current.ino === owned.ino) fs.unlinkSync(lockPath);
+    } catch { /* a missing or replaced lock belongs to another caller */ }
+    throw formatCacheFsError(error, { ...fsContext, targetPath: lockPath });
   } finally {
     fs.closeSync(fd);
   }
