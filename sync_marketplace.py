@@ -152,6 +152,14 @@ def archive_files(archive, plugin, host, release_version, file_count):
     return files
 
 
+def content_sha256(files):
+    """Hash the unwrapped release tree before host-specific Marketplace transformations."""
+    digest = hashlib.sha256()
+    for path, (contents, mode) in sorted(files.items(), key=lambda item: item[0].as_posix().encode("utf-8")):
+        digest.update(f"{path.as_posix()}\0{mode:03o}\0{sha256(contents)}\n".encode("utf-8"))
+    return digest.hexdigest()
+
+
 def verify_release(source, tag, commit, tree, download):
     version(tag)
     plugin = f"geldmacher-{source}"
@@ -198,6 +206,7 @@ def verify_release(source, tag, commit, tree, download):
         checksum = sha256(contents)
         require(target["archive_sha256"] == checksum, "archive checksum differs from provenance")
         files = archive_files(contents, plugin, host, tag[1:], target["file_count"])
+        require(content_sha256(files) == target["content_sha256"], f"{host} release content differs from provenance")
         packages[directory] = opencode_package(plugin, tag[1:], files) if host == "opencode" else files
         record["targets"][directory] = {"archive": name, "sha256": checksum}
     return record, packages

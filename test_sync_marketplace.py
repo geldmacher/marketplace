@@ -9,8 +9,8 @@ from zipfile import ZipFile, ZipInfo
 
 from opencode_packages import SECURITY_GUARD, SECURITY_MANIFEST, package as opencode_package
 from sync_marketplace import (
-    HOSTS, INDEX, MAX_ARCHIVE, MAX_CONTENT, MAX_FILES, SOURCES, InvalidRelease, archive_files, json_bytes, sha256,
-    synchronize, verify_release,
+    HOSTS, INDEX, MAX_ARCHIVE, MAX_CONTENT, MAX_FILES, SOURCES, InvalidRelease, archive_files, content_sha256,
+    json_bytes, sha256, synchronize, verify_release,
 )
 
 
@@ -54,7 +54,7 @@ def declare_uncompressed_size(archive, name, size):
         start = index + 4
 
 
-def make_release(source, directory, tag="v1.0.0", *, security_guard=False, schema=3, gate=None):
+def make_release(source, directory, tag="v1.0.0", *, security_guard=False, schema=3, gate=None, wrong_hash_for=None):
     plugin = f"geldmacher-{source}"
     provenance = {
         "schema": schema, "kind": "github-release-provenance", "plugin": plugin,
@@ -69,9 +69,11 @@ def make_release(source, directory, tag="v1.0.0", *, security_guard=False, schem
         declare_guard = security_guard and source == "security" and host == "opencode"
         contents = zip_bytes(plugin, host, tag[1:], security_guard=declare_guard)
         assets[name] = contents
+        count = (4 if host == "opencode" else 1) + int(declare_guard)
+        files = archive_files(contents, plugin, host, tag[1:], count)
         provenance["targets"][host] = {
             "archive": name, "archive_sha256": sha256(contents), "root_directory": plugin,
-            "content_sha256": "c" * 64, "file_count": (4 if host == "opencode" else 1) + int(declare_guard),
+            "content_sha256": "c" * 64 if host == wrong_hash_for else content_sha256(files), "file_count": count,
         }
     provenance["published_assets"] = [*assets, "provenance.json", "SHA256SUMS"]
     provenance["receipt_sha256"] = sha256(json_bytes(provenance))
@@ -178,6 +180,32 @@ Reference.
         with patch("sync_marketplace.publish_packages") as publish:
             self.assertEqual(synchronize(self.root, guarded_release), 0)
             publish.assert_not_called()
+
+    def test_release_content_matches_the_shared_utf8_vector(self):
+        files = {
+            Path("a/file"): (b"\x00\xff", 0o755), Path("a.md"): (b"", 0o644), Path("I.md"): (b"I", 0o644),
+            Path("Z.md"): (b"Z", 0o644), Path("İ.md"): (b"i", 0o644), Path("ico.md"): (b"icon", 0o644),
+        }
+        expected = "5e0b65d01f6aa02690eb26bf493d78dc4051d87deecc5506d692c8adc5e5c452"
+        self.assertEqual(content_sha256(files), expected)
+        for replacement in ((b"\x00\xff", 0o644), (b"edited", 0o755)):
+            self.assertNotEqual(content_sha256({**files, Path("a/file"): replacement}), expected)
+
+    def test_wrong_content_hash_with_valid_archive_receipt_and_sums_preserves_snapshot(self):
+        for host in HOSTS:
+            with self.subTest(host=host), self.assertRaisesRegex(InvalidRelease, f"{host} release content"):
+                args = make_release("design", self.root, wrong_hash_for=host)
+                verify_release("design", *args, self.root)
+
+        self.assertEqual(synchronize(self.root, make_release), 0)
+
+        def snapshot():
+            return {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+
+        before = snapshot()
+        self.assertEqual(synchronize(self.root, lambda source, download:
+                                     make_release(source, download, "v1.1.0", wrong_hash_for="opencode")), 2)
+        self.assertEqual(snapshot(), before)
 
     def test_invalid_archive_preserves_its_pair_while_valid_plugin_advances(self):
         self.assertEqual(synchronize(self.root, make_release), 0)
