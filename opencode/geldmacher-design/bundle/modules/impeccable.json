@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "impeccable",
-  "version": "4.13.16",
+  "version": "4.13.20",
   "source": {
     "type": "vendored",
     "url": "https://github.com/pbakaus/impeccable",
-    "tag": "skill-v4.13.16",
-    "commit": "df119e726bdb4cb2d3a86a9c45b91eaaaabb5135",
-    "archiveSha256": "91db45cbe75895da50e14be0295e76ea685cd8f72e6e5dc3f1b1c28ae631e654"
+    "tag": "skill-v4.13.20",
+    "commit": "d2467a4db581015a38ace64c73ed188ce4e1fd00",
+    "archiveSha256": "507b70a30074135ee9a92adb525bd4f32b73da0b31ba40f4d5c290591bd4b024"
   },
   "license": "Apache-2.0",
   "capabilities": [
