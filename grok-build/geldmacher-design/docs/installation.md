@@ -83,7 +83,7 @@ The installer registers `~/.config/opencode/geldmacher-design/skills` and this p
 For an optional independent check before preview, use the matching host and tag. The installer still verifies the release.
 
 ```sh
-archive="geldmacher-design-cursor-v0.36.1.zip"
+archive="geldmacher-design-cursor-v0.36.2.zip"
 
 verify_release_file() {
   file="$1"
@@ -161,4 +161,4 @@ Motion continues with pinned local best practices when online tools are unavaila
 
 The MCP supplies reference material, not the animation runtime for your website. CSS-only animations may need no new package. Code using Motion APIs needs a compatible dependency in the application; Design inspects the existing stack and installed versions. Library installation, upgrades and `framer-motion` migrations require their own explicit request.
 
-The portable Agent Plugins package ships Motion's local skill guidance without an MCP configuration. Its client controls skill invocation and may independently supply compatible search and resource-reading tools. See [Motion usage examples](https://github.com/geldmacher/design/blob/v0.36.1/docs/usage.md#animate-with-motion) and [maintenance and free capability boundaries](https://github.com/geldmacher/design/blob/v0.36.1/docs/motion-maintenance.md).
+The portable Agent Plugins package ships Motion's local skill guidance without an MCP configuration. Its client controls skill invocation and may independently supply compatible search and resource-reading tools. See [Motion usage examples](https://github.com/geldmacher/design/blob/v0.36.2/docs/usage.md#animate-with-motion) and [maintenance and free capability boundaries](https://github.com/geldmacher/design/blob/v0.36.2/docs/motion-maintenance.md).
