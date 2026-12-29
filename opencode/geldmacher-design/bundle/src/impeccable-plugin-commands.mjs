@@ -28,7 +28,14 @@ export function suppressUploadEnablement(text) {
   return `${body.split('\n').map((line) => uploadEnablement.test(line) ? LOCAL_ONLY_SAVE_NOTE : line).join('\n')}${ending}`;
 }
 
-export function createTextLineFilter(write, transform = suppressUploadEnablement) {
+// Engine 0.1.56 announces a takeover by the newest standalone engine. Design
+// always runs its pinned engine, so that notice does not describe this run.
+const engineChangeNotice = /^Impeccable's engine is now \d+\.\d+\.\d+ \(was \d+\.\d+\.\d+\)\. Agents already running keep \d+\.\d+\.\d+ until they restart\.(?:\n|$)/gm;
+export function projectEngineStderr(text) {
+  return suppressUploadEnablement(text).replace(engineChangeNotice, '');
+}
+
+export function createTextLineFilter(write, transform = projectEngineStderr) {
   let pending = '';
   const emit = (line) => write(transform(line));
   return {

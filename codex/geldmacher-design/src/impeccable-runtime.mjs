@@ -3,7 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { resolvePluginHost } from './host.mjs';
-import { interceptPluginCommand, projectEngineOutput, rejectBundledAccountCommand, suppressUploadEnablement } from './impeccable-plugin-commands.mjs';
+import { interceptPluginCommand, projectEngineOutput, projectEngineStderr, rejectBundledAccountCommand } from './impeccable-plugin-commands.mjs';
 import { DEFAULT_DOWNLOAD_TIMEOUT_MS, resolveEngine } from './impeccable-engine.mjs';
 import { runWithoutStandaloneHookConsent } from './hook-config.mjs';
 
@@ -63,6 +63,8 @@ export function impeccableRuntimeEnvironment(host, pluginRoot, env = process.env
   delete next.IMPECCABLE_HOOK_DISABLED;
   delete next.IMPECCABLE_BIN;
   delete next.IMPECCABLE_LAUNCHER_PROBE;
+  // The npm shim's release number would replace the bundled skill version in --version.
+  delete next.IMPECCABLE_CLI_VERSION;
   return next;
 }
 
@@ -123,7 +125,7 @@ export function runBundledImpeccable({
       status: Number.isInteger(child.status) ? child.status : null,
       signal: child.signal || null,
       stdout: child.stdout || '',
-      stderr: suppressUploadEnablement(child.stderr || ''),
+      stderr: projectEngineStderr(child.stderr || ''),
       error: child.error?.message || null,
       timedOut: child.error?.code === 'ETIMEDOUT',
       runtime: {

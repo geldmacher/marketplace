@@ -17,7 +17,12 @@ const LOCK_STALE_GRACE_MS = 30_000;
 
 export const engineFile = (platform) => `impeccable-${platform}${platform === 'windows-x64' ? '.exe' : ''}`;
 export const engineBinaryName = (platform) => (platform === 'windows-x64' ? 'impeccable.exe' : 'impeccable');
-export const enginePlatformKey = (platform = process.platform, arch = process.arch) => `${platform === 'win32' ? 'windows' : platform}-${arch}`;
+export const enginePlatformKey = (platform = process.platform, arch = process.arch) => {
+  const os = platform === 'win32' ? 'windows' : platform;
+  // Upstream #2348: no windows-arm64 engine ships. Windows on ARM runs the verified x64 binary.
+  if (os === 'windows' && (arch === 'arm64' || arch === 'arm')) return 'windows-x64';
+  return `${os}-${arch}`;
+};
 export const engineCacheRelativePath = (tag, platform) => `${tag}/${platform}/${engineBinaryName(platform)}`;
 
 function taggedError(message) {
